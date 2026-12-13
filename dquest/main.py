@@ -11,12 +11,12 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import ai, db, dedup, methods, parsers, rob
+from . import ai, db, dedup, limits, methods, parsers, rob
 
 STATIC = Path(__file__).resolve().parent / "static"
 app = FastAPI(title="DQuestReview")
@@ -52,7 +52,10 @@ def current_user(authorization: Optional[str] = Header(None), token: Optional[st
         tok = authorization[7:]
     if not tok:
         raise HTTPException(401, "Not signed in")
-    u = db.row("SELECT u.id, u.username, u.display_name FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token=?", (tok,))
+    days = limits.session_days()
+    expiry = f" AND s.created_at > datetime('now', '-{int(days)} days')" if days else ""
+    u = db.row("SELECT u.id, u.username, u.display_name FROM sessions s JOIN users u ON u.id=s.user_id "
+               f"WHERE s.token=?{expiry}", (tok,))
     if not u:
         raise HTTPException(401, "Session expired")
     return u
@@ -79,6 +82,7 @@ class Credentials(BaseModel):
     password: str
     display_name: Optional[str] = None
     invite: Optional[str] = None
+    agree: bool = False      # agreed to the site's terms of use and privacy policy (when it has them)
 
 
 # ---------------------------------------------------------------- sign-up control
@@ -128,16 +132,24 @@ def create_user(username: str, password: str, display_name: Optional[str] = None
     return cur.lastrowid
 
 
+def client_ip(request: Optional[Request]) -> str:
+    return (request.client.host if request is not None and request.client else "") or "?"
+
+
 @app.get("/api/registration")
 def registration_info():
-    return {"mode": registration_mode()}
+    return {"mode": registration_mode(), **limits.legal_links()}
 
 
 @app.post("/api/register")
-def register(c: Credentials):
+def register(c: Credentials, request: Request):
     mode = registration_mode()
     if mode == "closed":
         raise HTTPException(403, "New accounts are switched off on this server. Ask the administrator.")
+    links = limits.legal_links()
+    if (links["terms_url"] or links["privacy_url"]) and not c.agree:
+        raise HTTPException(400, "Please agree to the terms of use and privacy policy to create an account.")
+    limits.signup_guard(client_ip(request))
     code = (c.invite or "").strip()
     if mode == "invite":
         if not code:
@@ -146,19 +158,26 @@ def register(c: Credentials):
         if not inv:
             raise HTTPException(403, "This invite code is not valid: it may be mistyped, already used or expired.")
     uid = create_user(c.username, c.password, c.display_name)
+    limits.signup_done(client_ip(request))
+    if c.agree:
+        db.execute("UPDATE users SET agreed_at=datetime('now') WHERE id=?", (uid,))
     if mode == "invite":
         cur = db.execute("UPDATE invites SET used_by=?, used_at=datetime('now') WHERE code=? AND used_by IS NULL", (uid, code))
         if cur.rowcount != 1:   # someone used the same code a moment earlier
             db.execute("DELETE FROM users WHERE id=?", (uid,))
             raise HTTPException(403, "This invite code has just been used.")
-    return login(Credentials(username=c.username, password=c.password)) | {"user_id": uid}
+    return login(Credentials(username=c.username, password=c.password), request) | {"user_id": uid}
 
 
 @app.post("/api/login")
-def login(c: Credentials):
-    u = db.row("SELECT * FROM users WHERE username=? AND COALESCE(deleted, 0)=0", (c.username.strip().lower(),))
+def login(c: Credentials, request: Request = None):
+    uname, ip = c.username.strip().lower(), client_ip(request)
+    limits.login_guard(ip, uname)
+    u = db.row("SELECT * FROM users WHERE username=? AND COALESCE(deleted, 0)=0", (uname,))
     if not u or not _check_pw(c.password, u["pw_hash"]):
+        limits.login_failed(ip, uname)
         raise HTTPException(401, "Wrong username or password")
+    limits.login_ok(ip, uname)
     tok = secrets.token_urlsafe(32)
     db.execute("INSERT INTO sessions(token, user_id) VALUES (?,?)", (tok, u["id"]))
     return {"token": tok, "user": {"id": u["id"], "username": u["username"], "display_name": u["display_name"],
@@ -337,6 +356,7 @@ def create_project(body: ProjectIn, user=Depends(current_user)):
         body.reviewers_required = methods.review_type(body.review_type)["reviewers"]
     if body.exclusion_reasons is None:
         body.exclusion_reasons = methods.exclusion_reasons(body.review_type)
+    limits.check_review_count(db.row("SELECT COUNT(*) n FROM projects WHERE created_by=?", (user["id"],))["n"])
     cur = db.execute("INSERT INTO projects(name, description, created_by) VALUES (?,?,?)",
                      (body.name.strip(), body.description or "", user["id"]))
     pid = cur.lastrowid
@@ -442,6 +462,7 @@ async def import_refs(pid: int, file: UploadFile = File(...), source_name: str =
     if tool:
         require_owner(p)   # imported decisions are final decisions, like an owner's resolution
     raw = await file.read()
+    limits.check_upload(raw)
     if (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
         try:
             text = DI.xlsx_to_csv(raw)
@@ -960,9 +981,11 @@ async def upload_pdf(pid: int, rid: int, file: UploadFile = File(...), user=Depe
     if not db.row("SELECT id FROM refs WHERE id=? AND project_id=?", (rid, pid)):
         raise HTTPException(404, "Record not found")
     data = await file.read()
+    limits.check_upload(data)
     if not data.startswith(b"%PDF"):
         raise HTTPException(400, "That file is not a PDF")
     path = pdf_dir() / f"{pid}_{rid}.pdf"
+    limits.check_review_quota(pdf_dir(), pid, len(data), path.stat().st_size if path.exists() else 0)
     path.write_bytes(data)
     text = ""
     try:

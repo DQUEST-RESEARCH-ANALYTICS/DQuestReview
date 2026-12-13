@@ -388,6 +388,13 @@ def find_pdfs(pid: int, body: FindIn, user=Depends(cu)):
     with ThreadPoolExecutor(max_workers=4) as ex:
         for r, data, url, landing in ex.map(work, cands):
             if data:
+                from . import limits
+                try:
+                    limits.check_upload(data)
+                    limits.check_review_quota(M.pdf_dir(), pid, len(data))
+                except HTTPException as e:
+                    missing.append({"id": r["id"], "title": r["title"], "landing": landing, "reason": e.detail})
+                    continue
                 _store_pdf(pid, r["id"], data, f"{r['doi'].replace('/', '_')}.pdf")
                 found.append({"id": r["id"], "title": r["title"], "url": url})
             else:
@@ -1272,9 +1279,11 @@ def charting_pack(pid: int, user=Depends(cu)):
 @router.post("/api/projects/{pid}/extraction/pack/import")
 async def charting_pack_import(pid: int, file: UploadFile = File(...), user=Depends(cu)):
     """Load a filled charting CSV as Claude suggestions (✦ to verify); never as saved extractions."""
+    from . import limits
     import csv
     p = M.membership(pid, user)
     raw = await file.read()
+    limits.check_upload(raw)
     if len(raw) > 20 * 1024 * 1024:
         raise HTTPException(400, "File too large")
     for enc in ("utf-8-sig", "cp1252", "latin-1"):

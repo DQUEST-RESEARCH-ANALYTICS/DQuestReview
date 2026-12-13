@@ -29,7 +29,7 @@ async function viewProtocol() {
     <div><div class="panel"><h2>Methods for a ${esc(m.name.toLowerCase())}</h2>
       <dl class="kv"><dt>Question framework</dt><dd>${esc(m.framework)}</dd><dt>Reporting guideline</dt><dd>${esc(m.reporting)}</dd>
       <dt>Unit of inclusion</dt><dd>${esc(m.unit)}</dd>
-      ${Object.entries(m.modules).map(([k, v]) => `<dt>${{ rob: "Critical appraisal", grade: "GRADE certainty", meta: "Meta-analysis", map: "Evidence map" }[k]}</dt><dd><span class="pill ${v === "required" ? "include" : v === "off" ? "exclude" : "maybe"}">${v}</span></dd>`).join("")}
+      ${Object.entries(m.modules).map(([k, v]) => `<dt>${{ rob: "Critical appraisal", grade: "GRADE certainty", meta: "Meta-analysis", map: "Evidence map", qual: "Qualitative synthesis" }[k] || k}</dt><dd><span class="pill ${v === "required" ? "include" : v === "off" ? "exclude" : "maybe"}">${v}</span></dd>`).join("")}
       <dt>Suggested appraisal tools</dt><dd>${m.rob_tools.length ? esc(m.rob_tools.map((t) => ({ rob2: "RoB 2", robins_i: "ROBINS-I", nos_cohort: "Newcastle–Ottawa", quadas2: "QUADAS-2", casp_qual: "CASP qualitative" }[t] || t)).join(", ")) : "Custom tool (e.g. AMSTAR 2)"}</dd></dl>
       <h3 style="margin-top:14px">Exclusion reasons</h3><p class="small">${p.exclusion_reasons.map(esc).join(" · ")}</p>
       <p class="muted small">Based on ${esc(m.framework)}. ${own ? `Edit, add (e.g. a wrong analytical approach) or reorder them in <a href="#/p/${p.id}/settings">Settings</a>; full-text reasons appear word for word in the flow diagram.` : ""}</p>

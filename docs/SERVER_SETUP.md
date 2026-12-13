@@ -118,6 +118,10 @@ Edit `/etc/dquest/dquest.env` (for example `sudo nano /etc/dquest/dquest.env`), 
 | `DQUEST_REGISTRATION=invite` | New accounts need an invite code (default on servers). `closed`: no new accounts. `open`: anyone can sign up (not recommended on the internet). |
 | `ANTHROPIC_API_KEY=...` | Turns on Claude features for **all** users, billed to this key. Leave it out and people can still use the charting pack with their own Claude subscription. |
 | `DQUEST_MODEL=...` | The Claude model to use. |
+| `DQUEST_SESSION_DAYS=30` | Sign-ins expire after this many days. |
+| `DQUEST_MAX_UPLOAD_MB=100` | Largest file a user can upload. |
+
+Opening the site to the public (anyone can sign up)? Read [HOSTED_SERVICE.md](HOSTED_SERVICE.md) first: it covers terms and privacy links, storage quotas, rate limits and the legal checklist.
 
 ## Backups
 

@@ -66,6 +66,8 @@ JT  - Pain Reviews
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("DQUEST_DB", str(tmp_path / "t.db"))
+    from dquest import limits
+    limits.reset()
     from dquest.main import app
     return TestClient(app)
 

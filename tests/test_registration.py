@@ -14,7 +14,7 @@ def reg(client, name, invite=None):
 
 def test_open_mode_is_default(client, monkeypatch):
     monkeypatch.delenv("DQUEST_REGISTRATION", raising=False)
-    assert client.get("/api/registration").json() == {"mode": "open"}
+    assert client.get("/api/registration").json()["mode"] == "open"
     assert reg(client, "alice").status_code == 200
     # the first account is the site admin; later ones are not
     assert reg(client, "bob").json()["user"]["is_admin"] is False

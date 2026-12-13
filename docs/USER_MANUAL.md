@@ -32,17 +32,18 @@ You do not need to read it all at once: use the contents to jump to the stage yo
 19. [Using Claude for extraction or charting](#19-using-claude-for-extraction-or-charting)
 20. [Meta-analysis tab](#20-meta-analysis-tab)
 21. [GRADE tab](#21-grade-tab)
-22. [Evidence map tab](#22-evidence-map-tab)
-23. [PRISMA flow tab](#23-prisma-flow-tab)
-24. [Reporting checklist tab](#24-reporting-checklist-tab)
-25. [Export tab](#25-export-tab)
-26. [Overview tab](#26-overview-tab)
-27. [Working with a team](#27-working-with-a-team)
-28. [Backing up, moving and restoring your data](#28-backing-up-moving-and-restoring-your-data)
-29. [Worked example: a scoping review from start to finish](#29-worked-example-a-scoping-review-from-start-to-finish)
-30. [Keyboard shortcuts](#30-keyboard-shortcuts)
-31. [Troubleshooting and frequently asked questions](#31-troubleshooting-and-frequently-asked-questions)
-32. [Glossary](#32-glossary)
+22. [Qualitative synthesis tab](#22-qualitative-synthesis-tab)
+23. [Evidence map tab](#23-evidence-map-tab)
+24. [PRISMA flow tab](#24-prisma-flow-tab)
+25. [Reporting checklist tab](#25-reporting-checklist-tab)
+26. [Export tab](#26-export-tab)
+27. [Overview tab](#27-overview-tab)
+28. [Working with a team](#28-working-with-a-team)
+29. [Backing up, moving and restoring your data](#29-backing-up-moving-and-restoring-your-data)
+30. [Worked example: a scoping review from start to finish](#30-worked-example-a-scoping-review-from-start-to-finish)
+31. [Keyboard shortcuts](#31-keyboard-shortcuts)
+32. [Troubleshooting and frequently asked questions](#32-troubleshooting-and-frequently-asked-questions)
+33. [Glossary](#33-glossary)
 
 ---
 
@@ -118,7 +119,7 @@ Everything is stored in one folder: `%APPDATA%\DQuestReview` (usually `C:\Users\
 - `dquest.db`: the database with all reviews, records, votes, appraisals and extractions.
 - `pdfs\`: every PDF you uploaded or that was found for you.
 
-Uninstalling or updating the program does **not** delete this folder. See [Backing up](#28-backing-up-moving-and-restoring-your-data).
+Uninstalling or updating the program does **not** delete this folder. See [Backing up](#29-backing-up-moving-and-restoring-your-data).
 
 ### 3.4 Updating to a new version
 
@@ -199,7 +200,8 @@ The review type decides the question framework, the reporting guideline, the wor
 | Scoping review | PCC | PRISMA-ScR | 2 | optional | off | off | required |
 | Rapid review | PICO | PRISMA 2020 | 1 | required | optional | optional | optional |
 | Umbrella review (review of reviews) | PICO | PRISMA 2020 | 2 | required | optional | optional | optional |
-| Other evidence synthesis (narrative, mixed-methods, qualitative) | PICO | PRISMA 2020 | 2 | optional | optional | optional | optional |
+| Qualitative evidence synthesis | PICo | PRISMA 2020 + ENTREQ | 2 | required (CASP qualitative) | off (uses GRADE-CERQual) | off | optional |
+| Other evidence synthesis (narrative, mixed-methods) | PICO | PRISMA 2020 | 2 | optional | optional | optional | optional |
 
 **Quick guide:**
 
@@ -208,12 +210,16 @@ The review type decides the question framework, the reporting guideline, the wor
 - You want **how common** a condition is → **Systematic review of prevalence**.
 - You must deliver fast with stated shortcuts → **Rapid review**.
 - Your included "studies" are themselves systematic reviews → **Umbrella review**.
+- You want to bring together **people's experiences, views or perceptions** from qualitative studies → **Qualitative evidence synthesis**.
 
 **Question frameworks:**
 
 - **PICO**: Population, Intervention/exposure, Comparator, Outcomes (plus Study designs).
 - **PCC**: Population, Concept, Context (plus Types of evidence sources).
 - **CoCoPop**: Condition, Context, Population (plus Study designs).
+- **PICo**: Population, phenomenon of Interest, Context (plus Study designs).
+
+The **Qualitative synthesis** tab (section 22) is required for a qualitative evidence synthesis and can be switched on for systematic, scoping, rapid, umbrella and other reviews in the **Protocol** tab.
 
 You can change the review type later on the **Protocol** tab. Existing data is kept. See [7](#7-protocol-tab).
 
@@ -309,13 +315,21 @@ You can also add highlight terms while screening by selecting text. See [12.6](#
 4. **New password**: leave it blank to keep the current one. On the desktop, set a password for the `owner` account only if you want to sign in from another computer while sharing on your network.
 5. Click **Save account**.
 
+**Deleting your account.** Click your name at the top right (or **Delete my account…** in this panel) to open the account page.
+
+1. The page lists what will happen: reviews where you are the only member are **deleted with their PDFs**; reviews you share with others stay, and your past decisions in them stay but are shown as **Former team member**.
+2. If you are the only owner of a review that other people still use, you must first make someone else an owner in **Settings → Team**. The page lists these reviews.
+3. Enter your password, type your username to confirm, and click **Delete my account permanently**. This cannot be undone.
+
+The desktop `owner` account cannot be deleted; to remove everything on the desktop, uninstall the app and delete the data folder (3.3).
+
 ### 8.3 Team (owner only)
 
-See [Working with a team](#27-working-with-a-team).
+See [Working with a team](#28-working-with-a-team).
 
 ### 8.4 Share on your network (desktop only)
 
-Lets teammates on the same office or home network use this review from their browser. See [27.1](#271-sharing-from-your-computer-on-the-same-network).
+Lets teammates on the same office or home network use this review from their browser. See [28.1](#281-sharing-from-your-computer-on-the-same-network).
 
 ### 8.5 AI assistance
 
@@ -379,7 +393,7 @@ Export your results from the other database first:
 
 Then, in the **Import a file** panel:
 
-1. **File(s)**: click **Choose files** and select one or more files. Accepted: `.ris`, `.bib`, `.bibtex`, `.nbib`, `.txt`, `.csv`, `.tsv`, `.enw`.
+1. **File(s)**: click **Choose files** and select one or more files. Accepted: `.ris`, `.bib`, `.bibtex`, `.nbib`, `.txt`, `.csv`, `.tsv`, `.enw` and Excel `.xlsx` (first sheet, with a header row).
 2. **Source name**: for example `Scopus`, `Embase (Ovid)`, `CINAHL`. If left blank, the file name is used.
 3. **Source type (PRISMA)**:
    - **Database**: bibliographic databases.
@@ -403,6 +417,25 @@ Exports from Google Scholar and some other tools contain only short snippets end
 3. A message reports how many were completed and how many were not found.
 
 You can also complete a single record while screening with **Fetch full abstract** (see [12.3](#123-the-record-card)).
+
+### 9.5 Moving a review from another tool (owner only)
+
+If you started screening in ASReview, Rayyan or Covidence, the **Move a review from another tool** panel imports the records **together with your decisions**, so you can carry on with full text, appraisal, extraction and synthesis here. Use a new, empty review so records are not imported twice.
+
+1. **Exported from**: choose **ASReview**, **Rayyan** or **Covidence**. The box below explains how to export from that tool.
+2. Choose the extra option the tool needs:
+   - **Rayyan**: whether the decisions in the file are for **Title/abstract screening** or **Full-text screening**.
+   - **Covidence**: which list the file is. Covidence exports one list at a time (**Irrelevant**, **Full text review**, **Excluded**, **Included**), so import each list as a separate file.
+3. **File**: CSV, TSV, RIS or Excel. **Source name** is optional.
+4. Click **Import with decisions**. A summary shows how many records were included, excluded and left to screen.
+
+| Tool | What is carried over |
+|---|---|
+| ASReview | Relevant → included at title/abstract; irrelevant → excluded; records you had not seen stay unscreened |
+| Rayyan | Records all reviewers agreed on take that decision; *Maybe*, split or undecided records stay to be screened with the label **Rayyan: undecided or split**; Rayyan labels and exclusion reasons are kept |
+| Covidence | The list decides the decision; tags become labels; an exclusion-reason column is kept |
+
+Imported decisions are recorded as **final decisions** (shown as **Imported decision** on the record), not as votes by a reviewer. Full-text exclusions with no reason are given **Reason not recorded**; edit them in the Records tab if you need reasons for the flow diagram. The imports list shows a **decisions from …** tag on these imports.
 
 ---
 
@@ -956,7 +989,45 @@ Rates the certainty of evidence for each outcome.
 
 ---
 
-## 22. Evidence map tab
+## 22. Qualitative synthesis tab
+
+Supports thematic synthesis (Thomas & Harden) and framework synthesis of qualitative studies, with GRADE-CERQual confidence ratings. The tab appears when the **Qualitative synthesis** module is on (section 5). Studies appear here once they are **included at full text**. The tab has four views, chosen with the buttons at the top.
+
+### 22.1 Coding
+
+1. Pick a study from **Included studies** on the left. Its abstract and, where available, its full text are shown, with **Open PDF** if a PDF is attached.
+2. Select a passage in the study text and click **Use selection**, or paste the passage into **Excerpt**.
+3. Choose **Type**: a **participant** quotation or an **author** interpretation. Add the **Location** (for example `p.6, para 2`).
+4. Tick existing **Codes**, or type **New codes** separated by commas; they are created on the fly. Add a **Memo** if useful.
+5. Click **Save excerpt**. The study's excerpts are listed below, with **Edit codes** and **Delete**.
+
+### 22.2 Codebook
+
+Lists every theme and code as a tree, with the number of **Studies** and **Excerpts** for each. Click **Excerpts** to read all excerpts for a code.
+
+- **Add a theme or code**: enter a **Name**, choose **Place under** to make it a sub-code, and add a **Description**.
+- **Edit** a code to rename it, move it, **Merge** it into another code, or **Delete code** (sub-codes move up a level; excerpts keep their other codes).
+
+Typical workflow: code line by line (descriptive codes), then group codes under descriptive themes, then add analytical themes above them.
+
+### 22.3 Framework matrix
+
+A table of themes and codes against studies, with the number of excerpts in each cell. Use it to check which studies support each theme and to spot gaps.
+
+### 22.4 Findings (CERQual)
+
+1. Click **+ Review finding**.
+2. Write the **Summary of the review finding** and, if needed, a **Fuller description**.
+3. Tick the **Themes this finding is based on**. The contributing studies are worked out from the excerpts coded with those themes.
+4. Under **GRADE-CERQual assessment**, rate each component (methodological limitations, coherence, adequacy of data, relevance) as no or very minor, minor, moderate or serious concerns, and **Explain your judgement**.
+5. Choose the **Overall CERQual assessment of confidence** (**High**, **Moderate**, **Low** or **Very low confidence**) and explain it.
+6. Click **Save finding**. The **Summary of qualitative findings** table lists each finding with its contributing studies and confidence.
+
+**Export (Excel)** downloads four sheets: the summary of qualitative findings, the codebook, all coded excerpts and the framework matrix. The same sheets are added to the full workbook on the Export tab.
+
+---
+
+## 23. Evidence map tab
 
 Required for scoping reviews. Built from the extracted/charted data of included studies (consensus values where they exist).
 
@@ -973,7 +1044,7 @@ Values separated by `;` in a field are counted separately (see 18.1).
 
 ---
 
-## 23. PRISMA flow tab
+## 24. PRISMA flow tab
 
 1. The flow diagram (PRISMA 2020, or PRISMA-ScR for scoping reviews) updates live from your imports, duplicates and decisions. It shows:
    - records from each database, register and other source;
@@ -995,9 +1066,9 @@ Values separated by `;` in a field are counted separately (see 18.1).
 
 ---
 
-## 24. Reporting checklist tab
+## 25. Reporting checklist tab
 
-1. The checklist matches your review type: PRISMA 2020 (42 items) or PRISMA-ScR (22 items).
+1. The checklist matches your review type: PRISMA 2020 (42 items), PRISMA-ScR (22 items) or, for a qualitative evidence synthesis, ENTREQ (21 items).
 2. For each item, set **Status** (**Reported**, **Partly** or **Not applicable**) and type the **Location reported**, for example `Methods, p.5`.
 3. Changes save automatically. The bar at the top shows progress.
 4. **Excel** / **CSV** download the completed checklist for journal submission.
@@ -1006,17 +1077,18 @@ Values separated by `;` in a field are counted separately (see 18.1).
 
 ---
 
-## 25. Export tab
+## 26. Export tab
 
 | Export | Contents |
 |---|---|
-| **Complete workbook** (Excel) | Flow-diagram counts, screening decisions, extraction, appraisal, meta-analysis, GRADE and the reporting checklist in one file |
+| **Complete workbook** (Excel) | Flow-diagram counts, screening decisions, extraction, appraisal, meta-analysis, GRADE, qualitative synthesis and the reporting checklist in one file |
 | **Screening log** (CSV / Excel) | Every unique record with title/abstract and full-text status, each reviewer's votes, reasons, labels and AI scores |
 | **Data extraction table** | One row per study per reviewer, plus consensus rows; or **Consensus only** |
 | **Risk of bias** | Study × reviewer × domain, with judgment and support |
 | **PRISMA counts** | The numbers in every box of the diagram |
 | **Meta-analysis** | Study-level data, effects and pooled results (if the module is on) |
 | **GRADE summary of findings** | Certainty per outcome with reasons (if the module is on) |
+| **Qualitative synthesis** (Excel) | Summary of qualitative findings with GRADE-CERQual, codebook, coded excerpts and framework matrix (if the module is on) |
 | **Reporting checklist** | Status and location of each item |
 | **Included studies** (RIS) | References of included studies for EndNote, Zotero or Mendeley |
 
@@ -1024,7 +1096,7 @@ Values separated by `;` in a field are counted separately (see 18.1).
 
 ---
 
-## 26. Overview tab
+## 27. Overview tab
 
 The review's dashboard:
 
@@ -1038,10 +1110,10 @@ The review's dashboard:
 
 ---
 
-## 27. Working with a team
+## 28. Working with a team
 
-<a id="271-sharing-from-your-computer-on-the-same-network"></a>
-### 27.1 Sharing from your computer on the same network
+<a id="281-sharing-from-your-computer-on-the-same-network"></a>
+### 28.1 Sharing from your computer on the same network
 
 1. In **Settings → Share on your network**, tick **Allow other computers on my network to connect**.
 2. Click **Quit** in the control window and start DQuestReview again.
@@ -1055,7 +1127,7 @@ The review's dashboard:
 
 Keep DQuestReview running on your computer while they work. All data stays in your database.
 
-### 27.2 Recommended dual-screening workflow
+### 28.2 Recommended dual-screening workflow
 
 1. Owner: set **Reviewers per record** to 2 and **Blind mode** to On.
 2. Both reviewers screen independently on Title/abstract or Records.
@@ -1064,11 +1136,11 @@ Keep DQuestReview running on your computer while they work. All data stays in yo
 5. Report the agreement (κ) from the Overview tab.
 6. Appraise and extract in duplicate, then the owner saves consensus versions.
 
-### 27.3 Removing a member
+### 28.3 Removing a member
 
 In **Settings → Team**, click **Remove** next to the person. Their votes remain.
 
-### 27.4 Putting DQuestReview online
+### 28.4 Putting DQuestReview online
 
 The same software can run as a website, so teammates in different places can work in the same reviews. You need a small Linux server (a VPS, for example a Hostinger KVM plan) and, ideally, a domain name. Ordinary web-hosting plans cannot run it. A setup script installs everything with one command. The step-by-step guide is in [docs/SERVER_SETUP.md](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/SERVER_SETUP.md).
 
@@ -1078,11 +1150,11 @@ On a server, sign-up is **invite-only**:
 2. Type who the invite is for (optional) and click **Create invite**.
 3. Click **Copy link** and send it to the person. Each link works once and expires after 14 days. **Revoke** cancels an unused one.
 4. The person opens the link, and the **Create an account** page opens with the invite code filled in. They choose a username and password.
-5. Add them to your review in **Settings → Team** (27.1, step 5).
+5. Add them to your review in **Settings → Team** (28.1, step 5).
 
 To move your desktop reviews to the server, give the `owner` account a password first (8.2), then follow "Moving your desktop reviews to the server" in the guide.
 
-### 27.5 Sharing online for testing, without a server
+### 28.5 Sharing online for testing, without a server
 
 For short test sessions with people outside your network, the desktop app can give your computer a temporary public web address. It is free and needs no account (it uses a Cloudflare "quick tunnel").
 
@@ -1091,19 +1163,19 @@ For short test sessions with people outside your network, the desktop app can gi
    - The first time, DQuestReview downloads the tunnel program (about 55 MB). This happens once.
    - After up to 30 seconds the panel shows **Online at: https://….trycloudflare.com**. **Copy address** copies it.
 3. While sharing is on, sign-up is **invite-only**, and the **Invite people** panel appears below. Type who the invite is for, click **Create invite**, then **Copy link** and send it. The link already contains the online address.
-4. When the person has created their account, add them to your review in **Settings → Team** (27.1, step 5).
+4. When the person has created their account, add them to your review in **Settings → Team** (28.1, step 5).
 5. **Stop sharing** takes the address offline. Quitting DQuestReview also stops it.
 
 Good to know:
 
 - The address works only while your computer is on and DQuestReview is running, and it **changes each time** you start sharing. Testers' accounts and work are kept.
 - People who come in through the address must sign in. They never get your account, and they see only the reviews you add them to.
-- Use a test review with made-up or published records. For a permanent site, use a server (27.4).
+- Use a test review with made-up or published records. For a permanent site, use a server (28.4).
 - The [tester guide](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md) has instructions you can send to testers.
 
 ---
 
-## 28. Backing up, moving and restoring your data
+## 29. Backing up, moving and restoring your data
 
 **Back up**
 
@@ -1119,7 +1191,7 @@ Good to know:
 
 ---
 
-## 29. Worked example: a scoping review from start to finish
+## 30. Worked example: a scoping review from start to finish
 
 Question: *What machine learning approaches have been used to predict tuberculosis treatment outcomes, and in which settings?*
 
@@ -1160,7 +1232,7 @@ Question: *What machine learning approaches have been used to predict tuberculos
 
 ---
 
-## 30. Keyboard shortcuts
+## 31. Keyboard shortcuts
 
 **Title/abstract and Full text tabs**
 
@@ -1185,7 +1257,7 @@ Shortcuts are ignored while typing in a box. Click outside it first.
 
 ---
 
-## 31. Troubleshooting and frequently asked questions
+## 32. Troubleshooting and frequently asked questions
 
 **The browser says "This site can't be reached".**
 DQuestReview is not running. Start it from the Start menu. If the control window is open, click **Open DQuestReview**.
@@ -1234,7 +1306,7 @@ The relevance ranking runs on your computer.
 
 ---
 
-## 32. Glossary
+## 33. Glossary
 
 | Term | Meaning |
 |---|---|
@@ -1252,9 +1324,12 @@ The relevance ranking runs on your computer.
 | **Label** | An organising tag on records; not a decision |
 | **Recall** | The share of all relevant records that have been found |
 | **PRISMA 2020 / PRISMA-ScR** | Reporting guidelines for systematic reviews / scoping reviews |
-| **PICO / PCC / CoCoPop** | Question frameworks (see section 5) |
+| **PICO / PCC / CoCoPop / PICo** | Question frameworks (see section 5) |
 | **RoB 2, ROBINS-I, NOS, QUADAS-2, CASP** | Risk-of-bias and appraisal tools (see section 17) |
 | **GRADE** | A system for rating the certainty of evidence |
+| **GRADE-CERQual** | A system for rating confidence in findings from qualitative evidence syntheses |
+| **Code / theme / excerpt** | In qualitative synthesis: a label for an idea, a group of codes, and a coded passage from a study |
+| **ENTREQ** | Reporting guideline for syntheses of qualitative research |
 | **I², τ², Q** | Measures of heterogeneity between studies in a meta-analysis |
 | **REML, DerSimonian–Laird, Hartung–Knapp** | Methods for random-effects meta-analysis |
 | **Cohen's κ** | Agreement between two reviewers beyond chance |

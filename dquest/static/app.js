@@ -129,7 +129,7 @@ const isOwner = () => S.project?.my_role === "owner";
 /* ------------------------------------------------------------ auth */
 async function viewAuth() {
   const reg0 = await api("GET", "/api/registration").catch(() => ({ mode: "open" }));
-  const mode = reg0.mode;
+  const mode = reg0.mode, legal = !!(reg0.terms_url || reg0.privacy_url);
   const inviteFromLink = (location.hash.match(/[?&]invite=([\w-]+)/) || [])[1] || "";
   app.innerHTML = `<div class="panel auth">
     <img class="auth-logo" src="/static/dquest-icon.svg" alt="">
@@ -139,12 +139,14 @@ async function viewAuth() {
       <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
       <div id="dn" class="hidden"><label>Display name</label><input name="display_name">
         ${mode === "invite" ? `<label>Invite code <span class="hint">from the administrator of this site</span></label><input name="invite" value="${esc(inviteFromLink)}">` : ""}
+        ${legal ? `<label class="small" style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" name="agree" value="1" style="width:auto;margin-top:3px">
+          <span>I agree to the ${[reg0.terms_url && `<a href="${esc(reg0.terms_url)}" target="_blank" rel="noopener">terms of use</a>`, reg0.privacy_url && `<a href="${esc(reg0.privacy_url)}" target="_blank" rel="noopener">privacy policy</a>`].filter(Boolean).join(" and ")}.</span></label>` : ""}
       </div>
       <div class="row" style="margin-top:14px"><button class="primary" id="go">Sign in</button>
       ${mode === "closed" ? "" : `<a href="#" id="sw" class="small">Create an account</a>`}</div>
       ${mode === "closed" ? `<p class="muted small">New accounts are switched off on this site. Ask the administrator.</p>`
         : mode === "invite" ? `<p class="muted small">New accounts need an invite code from the administrator.</p>` : ""}
-    </form></div>`;
+    </form>${legal ? `<p class="muted small" style="text-align:center;margin:14px 0 0">${reg0.privacy_url ? `<a href="${esc(reg0.privacy_url)}" target="_blank" rel="noopener">Privacy</a>` : ""}${reg0.terms_url && reg0.privacy_url ? " · " : ""}${reg0.terms_url ? `<a href="${esc(reg0.terms_url)}" target="_blank" rel="noopener">Terms</a>` : ""}</p>` : ""}</div>`;
   let reg = false;
   const setReg = (on) => {
     reg = on;
@@ -159,7 +161,9 @@ async function viewAuth() {
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
-    if (!reg) { delete fd.invite; delete fd.display_name; }
+    if (!reg) { delete fd.invite; delete fd.display_name; delete fd.agree; }
+    else fd.agree = !!fd.agree;
+    if (reg && legal && !fd.agree) { toast("Please agree to the terms of use and privacy policy"); return; }
     const res = await api("POST", reg ? "/api/register" : "/api/login", fd);
     S.token = res.token; S.user = res.user;
     localStorage.setItem("dq_token", S.token); localStorage.setItem("dq_user", JSON.stringify(S.user));
@@ -258,7 +262,7 @@ async function viewProjects() {
   if ($("#invites")) renderInvites($("#invites"));
   const info = () => {
     const t = M.review_types[$("#rtype").value];
-    const mods = Object.entries(t.modules).map(([k, v]) => `${{ rob: "Critical appraisal", grade: "GRADE", meta: "Meta-analysis", map: "Evidence map" }[k]}: <b>${v}</b>`).join(" · ");
+    const mods = Object.entries(t.modules).map(([k, v]) => `${{ rob: "Critical appraisal", grade: "GRADE", meta: "Meta-analysis", map: "Evidence map", qual: "Qualitative synthesis" }[k] || k}: <b>${v}</b>`).join(" · ");
     $("#rtinfo").innerHTML = `<b>${esc(t.framework)}</b> question framework · reports to <b>${esc(t.reporting)}</b> · ${t.reviewers} reviewer(s) per record by default<br>
       <span class="small">${mods}</span><ul class="small" style="margin:6px 0 0;padding-left:18px">${t.guidance.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
       <p class="small muted" style="margin:6px 0 0">Starting exclusion reasons: ${t.exclusion_reasons.map(esc).join(" · ")} (editable later)</p>`;

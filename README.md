@@ -15,6 +15,7 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 | Scoping review | PCC | PRISMA-ScR | optional ("critical appraisal") | off | off | required |
 | Rapid review | PICO | PRISMA 2020 (+ stated shortcuts) | required | optional | optional | optional |
 | Umbrella review | PICO | PRISMA 2020 | required (e.g. AMSTAR 2 as a custom tool) | optional | optional | optional |
+| Qualitative evidence synthesis | PICo | PRISMA 2020 + ENTREQ | required (CASP qualitative) | off (GRADE-CERQual instead) | off | optional |
 
 **New to DQuestReview? Read the step-by-step [User Manual](docs/USER_MANUAL.md).**
 
@@ -22,7 +23,8 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 
 **Searching and importing**
 - Search PubMed (E-utilities) or OpenAlex inside the app and import the results. The query and date are stored for search-strategy reporting.
-- Import RIS, BibTeX, PubMed/MEDLINE (.nbib) and CSV files.
+- Import RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV and Excel files.
+- **Move a review from another tool:** import ASReview, Rayyan or Covidence exports together with the screening decisions already made (labels and exclusion reasons are kept), then continue here.
 - Remove duplicates automatically by DOI/PMID and fuzzy title matching, with a side-by-side review of uncertain pairs.
 
 **Screening**
@@ -58,11 +60,12 @@ Each review type gets its own question framework, reporting guideline, flow-diag
   - Validated against R metafor (BCG data).
   - Every analysis exports an **R (meta + metafor)** script and a **Stata** do-file.
 - **GRADE** summary-of-findings tables, with ratings down and up and footnotes.
+- **Qualitative evidence synthesis:** code passages from included studies, build a codebook of themes, view a framework matrix (themes × studies) and write review findings with GRADE-CERQual confidence ratings. Exports a summary-of-qualitative-findings table; ENTREQ reporting checklist.
 - **Evidence mapping:** distributions (geography, study type, …), publications per year and an evidence-and-gap map (cross-tab heatmap with empty cells flagged as gaps).
 
 **Reporting and export**
 - Live PRISMA 2020 or PRISMA-ScR flow diagram, downloadable as SVG or PNG.
-- Interactive reporting checklist (PRISMA 2020, 42 items; PRISMA-ScR, 22 items) that records where each item is reported.
+- Interactive reporting checklist (PRISMA 2020, 42 items; PRISMA-ScR, 22 items; ENTREQ, 21 items) that records where each item is reported.
 - Exports: one Excel workbook with everything, plus CSV/Excel per module and RIS of included studies.
 
 ## Windows desktop app
@@ -110,6 +113,8 @@ sudo bash /opt/dquest/packaging/server/setup.sh review.yourdomain.com
 The script installs everything, sets up automatic HTTPS (Caddy), a system service, nightly backups and invite-only sign-up, and asks for the administrator account.
 Step-by-step guide, including moving desktop reviews to the server: [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md).
 
+Running a **public hosted version** (for example `review.yourdomain.com` for anyone to sign up, with nothing to install): see [docs/HOSTED_SERVICE.md](docs/HOSTED_SERVICE.md) for sign-up consent, upload and storage quotas, login rate limits, session expiry, self-service account deletion and the legal checklist.
+
 **No server?** For short test sessions, the desktop app's home page has **Share online for testing**. It opens a free Cloudflare quick tunnel to your computer, with invite-only sign-up while it is on. Requests through the tunnel are never treated as the local user. Instructions for beta testers: [docs/TESTER_GUIDE.md](docs/TESTER_GUIDE.md).
 
 ## Configuration
@@ -121,6 +126,9 @@ Step-by-step guide, including moving desktop reviews to the server: [docs/SERVER
 | `DQUEST_PORT` | Desktop port (default 8765; a free port is chosen if busy) |
 | `ANTHROPIC_API_KEY` | Enables Claude screening suggestions and extraction |
 | `DQUEST_MODEL` | Claude model (default `claude-opus-5-5`) |
+| `DQUEST_MAX_UPLOAD_MB`, `DQUEST_REVIEW_QUOTA_MB`, `DQUEST_MAX_REVIEWS` | Upload size, PDF storage per review and reviews per user (hosted use) |
+| `DQUEST_SESSION_DAYS`, `DQUEST_LOGIN_LIMIT`, `DQUEST_SIGNUP_LIMIT` | Sign-in expiry and rate limits (hosted use) |
+| `DQUEST_TERMS_URL`, `DQUEST_PRIVACY_URL` | When set, sign-up requires agreeing to these pages |
 
 Your contact email (Settings → Your account) is optional. It is sent only to PubMed, OpenAlex and Unpaywall, as their polite-use contact.
 

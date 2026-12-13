@@ -276,7 +276,7 @@ def get_conn() -> sqlite3.Connection:
 MIGRATIONS = {
     "projects": [("review_type", "TEXT DEFAULT 'systematic_review'"), ("framework", "TEXT DEFAULT '{}'"),
                  ("stop_sample", "TEXT"), ("registration", "TEXT DEFAULT ''")],
-    "users": [("is_admin", "INTEGER DEFAULT 0"), ("deleted", "INTEGER DEFAULT 0")],
+    "users": [("is_admin", "INTEGER DEFAULT 0"), ("deleted", "INTEGER DEFAULT 0"), ("agreed_at", "TEXT")],
     "imports": [("search_query", "TEXT DEFAULT ''"), ("search_date", "TEXT DEFAULT ''"), ("decisions_from", "TEXT DEFAULT ''")],
     "refs": [("import_note", "TEXT DEFAULT ''")],
 }

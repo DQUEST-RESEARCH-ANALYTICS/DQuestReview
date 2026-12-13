@@ -63,6 +63,15 @@ if [ ! -f "$ENV_FILE" ]; then
 DQUEST_DATA=$DATA_DIR
 # Who can create an account: invite (needs a code from the admin), closed (nobody), open (anyone)
 DQUEST_REGISTRATION=invite
+# Sign-ins expire after this many days
+DQUEST_SESSION_DAYS=30
+# Largest file accepted for an import or a PDF, in MB
+DQUEST_MAX_UPLOAD_MB=100
+# For a public service, also consider (see docs/HOSTED_SERVICE.md):
+# DQUEST_PRIVACY_URL=https://yourdomain.com/privacy.html
+# DQUEST_TERMS_URL=https://yourdomain.com/terms.html
+# DQUEST_REVIEW_QUOTA_MB=500
+# DQUEST_MAX_REVIEWS=10
 # Optional: Claude features for all users, billed to this key
 # ANTHROPIC_API_KEY=
 # DQUEST_MODEL=claude-opus-5-5
@@ -71,6 +80,7 @@ EOF
 else
   echo "Keeping your existing $ENV_FILE"
   grep -q '^DQUEST_REGISTRATION=' "$ENV_FILE" || echo 'DQUEST_REGISTRATION=invite' >> "$ENV_FILE"
+  grep -q '^DQUEST_SESSION_DAYS=' "$ENV_FILE" || echo 'DQUEST_SESSION_DAYS=30' >> "$ENV_FILE"
 fi
 chown root:"$SVC_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
@@ -112,11 +122,17 @@ cat > /etc/caddy/Caddyfile <<EOF
 # DQuestReview (written by packaging/server/setup.sh)
 $SITE {
     encode gzip
+    request_body {
+        max_size 110MB
+    }
     reverse_proxy 127.0.0.1:$PORT
     header {
         Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options nosniff
+        X-Frame-Options DENY
         Referrer-Policy same-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
     }
 }
 EOF
@@ -126,6 +142,14 @@ if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then
   ufw allow OpenSSH >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
   echo "Firewall: opened ports 80 and 443"
 fi
+
+# Keep server logs, which include visitors' IP addresses, for 30 days (as the privacy policy says)
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/dquest.conf <<EOF
+[Journal]
+MaxRetentionSec=30day
+EOF
+systemctl restart systemd-journald 2>/dev/null || true
 
 say "6/7 Scheduling a nightly database backup"
 cat > /etc/cron.d/dquest <<EOF
