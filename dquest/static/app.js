@@ -337,6 +337,7 @@ async function showRecord(rid) {
     <dt>T/A status</dt><dd>${pill(r.ta_status)}</dd><dt>T/A votes</dt><dd>${vt(votes.ta)}</dd>
     <dt>Full-text status</dt><dd>${pill(r.ft_status) || "–"}</dd><dt>Full-text votes</dt><dd>${vt(votes.ft)}</dd>
     <dt>PDF</dt><dd>${r.pdf_name ? `<a target="_blank" href="${dl(`/refs/${r.id}/pdf`)}">${esc(r.pdf_name)}</a>` : "–"}</dd>
+    ${r.import_note ? `<dt>Imported</dt><dd>${esc(r.import_note)}</dd>` : ""}
     ${r.llm_reason ? `<dt>Claude</dt><dd>${Math.round(r.llm_score * 100)}/100 ${pill(r.llm_decision)} ${esc(r.llm_reason)}</dd>` : ""}</dl>
     <h3 style="margin-top:14px">Abstract</h3><div class="abstract">${highlight(r.abstract || "(no abstract)")}</div></div>`;
   $("#bk").onclick = (e) => { e.preventDefault(); route(); };
@@ -350,13 +351,15 @@ async function viewImport() {
     <form id="imf"><label>File(s)</label><input type="file" name="file" multiple required accept=".ris,.bib,.bibtex,.nbib,.txt,.csv,.tsv,.enw">
     <label>Source name</label><input name="source_name" placeholder="e.g. MEDLINE (Ovid), Embase, CENTRAL">
     <label>Source type (PRISMA)</label><select name="source_type"><option value="database">Database</option><option value="register">Register (e.g. ClinicalTrials.gov)</option><option value="other">Other (citation searching, websites…)</option></select>
-    <div class="row" style="margin-top:14px"><button class="primary">Import</button><span id="imst" class="muted"></span></div></form></div></div>
+    <div class="row" style="margin-top:14px"><button class="primary">Import</button><span id="imst" class="muted"></span></div></form></div>
+    ${isOwner() ? movePanelHTML() : ""}</div>
     <div class="panel"><h2>Imported searches</h2>${imps.length ? `<table><tr><th>Source</th><th>Type</th><th>File / query</th><th>Records</th><th></th></tr>
-    ${imps.map((i) => `<tr><td>${esc(i.source_name)}</td><td>${esc(i.source_type)}</td><td class="small">${i.search_query ? `<code>${esc(i.search_query)}</code><br><span class="muted">${esc(i.search_date || "")}</span>` : esc(i.filename)}</td><td>${i.record_count}</td>
+    ${imps.map((i) => `<tr><td>${esc(i.source_name)}</td><td>${esc(i.source_type)}</td><td class="small">${i.search_query ? `<code>${esc(i.search_query)}</code><br><span class="muted">${esc(i.search_date || "")}</span>` : esc(i.filename)}</td><td>${i.record_count}${i.decisions_from ? `<br><span class="pill">decisions from ${esc(TOOL_NAMES[i.decisions_from] || i.decisions_from)}</span>` : ""}</td>
     <td>${isOwner() ? `<button class="danger small" data-del="${i.id}">Delete</button>` : ""}</td></tr>`).join("")}</table>
     <p><a href="#/p/${S.project.id}/duplicates">Next: remove duplicates ›</a></p>` : `<p class="muted">Nothing imported yet.</p>`}<div id="absnote"></div></div></div>`;
   bindSearchPanel(viewImport);
   renderAbstractNote($("#absnote"), viewImport, true);
+  if (isOwner()) bindMovePanel();
   $("#imf").onsubmit = async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -378,6 +381,58 @@ async function viewImport() {
     await api("DELETE", P(`/imports/${b.dataset.del}`));
     viewImport();
   }));
+}
+
+/* ------------------------------------------------------------ moving a review from another tool */
+const TOOL_NAMES = { asreview: "ASReview", rayyan: "Rayyan", covidence: "Covidence" };
+const TOOL_HELP = {
+  asreview: `In ASReview LAB, open the project → <b>Export</b> → choose <b>CSV</b>, <b>TSV</b>, <b>Excel</b> or <b>RIS</b> with all records. Relevant records become <b>included at title/abstract</b>, irrelevant ones <b>excluded</b>, and records you had not seen stay unscreened.`,
+  rayyan: `In Rayyan, open the review → <b>Export</b> → choose <b>CSV</b> or <b>RIS</b> and tick the option to include decisions, labels and exclusion reasons (they are written into the notes). Records every reviewer included or excluded take that decision; records with a <i>Maybe</i>, a split or no decision stay to be screened and get the label <i>Rayyan: undecided or split</i>. Rayyan labels become DQuestReview labels.`,
+  covidence: `Covidence exports one list at a time. In the review, open a list (for example <b>Irrelevant</b> or <b>Excluded</b> at full text) → <b>Export</b> → <b>CSV</b> or <b>RIS</b>, then import each file here and say which list it is. Tags become labels; an exclusion-reason column, if present, is kept.`,
+};
+function movePanelHTML() {
+  return `<div class="panel"><h2>Move a review from another tool</h2>
+    <p class="muted small">Import records together with the screening decisions you already made in ASReview, Rayyan or Covidence, then carry on with full text, appraisal, extraction and synthesis here. Imported decisions are recorded as final decisions. Best used in a new, empty review, so records are not imported twice.</p>
+    <form id="mvf"><label>Exported from</label><select name="decisions_from">${Object.entries(TOOL_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+    <div id="mvhelp" class="ai-box small" style="margin-top:8px"></div>
+    <div id="mvstage"><label>The decisions in this file are for</label><select name="decision_stage"><option value="ta">Title/abstract screening</option><option value="ft">Full-text screening</option></select></div>
+    <div id="mvcov"><label>This file is the Covidence list</label><select name="covidence_list"><option value="">Choose…</option>
+      <option value="ta_exclude">Irrelevant (excluded at title/abstract)</option><option value="ta_include">Full text review (included at title/abstract)</option>
+      <option value="ft_exclude">Excluded (at full text)</option><option value="ft_include">Included (studies included at full text)</option></select></div>
+    <label>File</label><input type="file" name="file" required accept=".csv,.tsv,.txt,.ris,.xlsx">
+    <label>Source name</label><input name="source_name" placeholder="e.g. MEDLINE + Embase (via Rayyan)">
+    <div class="row" style="margin-top:14px"><button class="primary">Import with decisions</button><span id="mvst" class="muted"></span></div></form>
+    <div id="mvres"></div></div>`;
+}
+function bindMovePanel() {
+  const f = $("#mvf");
+  const sync = () => {
+    const t = f.decisions_from.value;
+    $("#mvhelp").innerHTML = TOOL_HELP[t];
+    $("#mvstage").hidden = t !== "rayyan";
+    $("#mvcov").hidden = t !== "covidence";
+  };
+  f.decisions_from.onchange = sync; sync();
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const t = f.decisions_from.value;
+    if (t === "covidence" && !f.covidence_list.value) { toast("Choose which Covidence list this file is"); return; }
+    const fd = new FormData(f);
+    if (!fd.get("source_name")) fd.set("source_name", `${f.file.files[0].name} (${TOOL_NAMES[t]})`);
+    $("#mvst").textContent = "Importing…";
+    try {
+      const r = await api("POST", P("/import"), fd, true);
+      const d = r.decisions || {};
+      const n = (k) => d[k] || 0;
+      const box = `<div class="ai-box small" style="margin-top:10px"><b>${r.count}</b> records imported from ${TOOL_NAMES[t]}:
+        ${n("ta_include") ? `<br>${n("ta_include")} included at title/abstract` : ""}${n("ta_exclude") ? `<br>${n("ta_exclude")} excluded at title/abstract` : ""}
+        ${n("ft_include") ? `<br>${n("ft_include")} included at full text` : ""}${n("ft_exclude") ? `<br>${n("ft_exclude")} excluded at full text` : ""}
+        ${n("undecided") ? `<br>${n("undecided")} still to screen` : ""}${r.labels ? `<br>${r.labels} labels added` : ""}</div>`;
+      toast(`Imported ${r.count} records with decisions`, 3500);
+      await viewImport();
+      $("#mvres").innerHTML = box;
+    } finally { $("#mvst") && ($("#mvst").textContent = ""); }
+  };
 }
 
 /* ------------------------------------------------------------ duplicates */

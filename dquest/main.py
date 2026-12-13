@@ -24,7 +24,7 @@ app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 LIGHT_COLS = ("id, project_id, import_id, title, abstract, authors, year, journal, volume, issue, pages, doi, pmid, "
               "url, keywords, duplicate_of, ta_final, ft_final, ft_final_reason, pdf_name, ml_score, llm_score, "
-              "llm_decision, llm_reason")
+              "llm_decision, llm_reason, import_note")
 NOT_RETRIEVED = "Full text not retrievable"
 
 
@@ -432,31 +432,70 @@ FIELDS_SQL = ", ".join(parsers.FIELDS)
 
 @app.post("/api/projects/{pid}/import")
 async def import_refs(pid: int, file: UploadFile = File(...), source_name: str = Form(""),
-                      source_type: str = Form("database"), user=Depends(current_user)):
-    membership(pid, user)
+                      source_type: str = Form("database"), decisions_from: str = Form(""),
+                      decision_stage: str = Form("ta"), covidence_list: str = Form(""), user=Depends(current_user)):
+    from . import decisions_import as DI
+    p = membership(pid, user)
+    tool = decisions_from.strip().lower()
+    if tool and tool not in DI.TOOLS:
+        raise HTTPException(400, "Unknown tool")
+    if tool:
+        require_owner(p)   # imported decisions are final decisions, like an owner's resolution
     raw = await file.read()
-    for enc in ("utf-8-sig", "utf-16", "latin-1"):
+    if (file.filename or "").lower().endswith((".xlsx", ".xlsm")):
         try:
-            text = raw.decode(enc)
-            break
-        except UnicodeDecodeError:
-            continue
-    fmt, recs = parsers.detect_and_parse(file.filename, text)
+            text = DI.xlsx_to_csv(raw)
+        except Exception:
+            raise HTTPException(400, "Could not read that Excel file.")
+        fmt, recs = "excel", parsers.parse_csv(text)
+    else:
+        for enc in ("utf-8-sig", "utf-16", "latin-1"):
+            try:
+                text = raw.decode(enc)
+                break
+            except UnicodeDecodeError:
+                continue
+        fmt, recs = parsers.detect_and_parse(file.filename, text)
     if not recs:
-        raise HTTPException(400, "No references found. Supported: RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV.")
+        raise HTTPException(400, "No references found. Supported: RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV, Excel.")
+    if tool:
+        try:
+            DI.apply(tool, recs, decision_stage, covidence_list)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
     st = source_type if source_type in ("database", "register", "other") else "database"
-    cur = db.execute("INSERT INTO imports(project_id, filename, source_name, source_type, record_count) VALUES (?,?,?,?,?)",
-                     (pid, file.filename, source_name.strip() or file.filename, st, len(recs)))
+    cur = db.execute("INSERT INTO imports(project_id, filename, source_name, source_type, record_count, decisions_from) "
+                     "VALUES (?,?,?,?,?,?)", (pid, file.filename, source_name.strip() or file.filename, st, len(recs), tool))
     iid = cur.lastrowid
     conn = db.get_conn()
-    conn.executemany(f"INSERT INTO refs(project_id, import_id, {FIELDS_SQL}) VALUES (?,?,{','.join('?' * len(parsers.FIELDS))})",
-                     [(pid, iid, *[r[f] for f in parsers.FIELDS]) for r in recs])
+    summary = Counter()
+    label_ids = {}
+    for r in recs:
+        d = r.get("_dec") or {}
+        ta, ft = d.get("ta"), d.get("ft")
+        reason = (d.get("reason") or "")[:200] if ft == "exclude" else ""
+        if ft == "exclude" and not reason:
+            reason = "Reason not recorded"
+        c = conn.execute(f"INSERT INTO refs(project_id, import_id, {FIELDS_SQL}, ta_final, ft_final, ft_final_reason, import_note) "
+                         f"VALUES (?,?,{','.join('?' * len(parsers.FIELDS))},?,?,?,?)",
+                         (pid, iid, *[r[f] for f in parsers.FIELDS], ta, ft, reason or None, (d.get("note") or "")[:500]))
+        rid = c.lastrowid
+        if tool:
+            summary[{("include", None): "ta_include", ("exclude", None): "ta_exclude", ("include", "include"): "ft_include",
+                     ("include", "exclude"): "ft_exclude"}.get((ta, ft), "undecided")] += 1
+        for name in d.get("labels") or []:
+            name = name[:60]
+            if name not in label_ids:
+                conn.execute("INSERT OR IGNORE INTO labels(project_id, name) VALUES (?,?)", (pid, name))
+                label_ids[name] = conn.execute("SELECT id FROM labels WHERE project_id=? AND name=?", (pid, name)).fetchone()[0]
+            conn.execute("INSERT OR IGNORE INTO ref_labels(ref_id, label_id, user_id) VALUES (?,?,?)", (rid, label_ids[name], user["id"]))
     conn.commit()
     try:
         rank_ml(pid, user)  # give the new records an initial relevance score
     except Exception:
         pass
-    return {"import_id": iid, "format": fmt, "count": len(recs)}
+    return {"import_id": iid, "format": fmt, "count": len(recs), "decisions": dict(summary) if tool else None,
+            "labels": len(label_ids)}
 
 
 @app.get("/api/projects/{pid}/imports")

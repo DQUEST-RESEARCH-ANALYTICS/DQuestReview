@@ -278,6 +278,7 @@ async function drawDetail(id) {
     <div class="row small" style="margin-top:8px;gap:6px">Title/abstract: ${pill(statusLabel(r.ta_status)) || "—"} ${r.ft_status ? `· Full text: ${pill(statusLabel(r.ft_status))}` : ""}
       ${others.length ? `· Others: ${others.map((v) => `${esc(v.user)} ${pill(v.decision)}`).join(" ")}` : (S.project.blind && !isOwner() ? `<span class="muted">· blind mode: others' votes hidden</span>` : "")}
       ${stage === "ft" && r.pdf_name ? `· <a target="_blank" href="${dl(`/refs/${r.id}/pdf`)}">Open PDF</a>` : ""}</div>
+    ${r.import_note ? `<div class="muted small" style="margin-top:6px">Imported decision: ${esc(r.import_note)}</div>` : ""}
     <div id="dlabels" style="margin-top:8px"></div>
     ${S.showAI && (r.ml_score != null || r.llm_score != null) ? `<div class="ai-box small">${r.ml_score != null ? `ML relevance <b>${Math.round(r.ml_score * 100)}</b>/100` : ""}${r.llm_score != null ? ` · Claude <b>${Math.round(r.llm_score * 100)}</b>/100 ${pill(r.llm_decision)} ${esc(r.llm_reason || "")}` : ""} <span class="muted">(advisory)</span></div>` : ""}
     <div class="abstract" id="dabs" style="margin-top:12px">${highlight(r.abstract || "(no abstract available)")}</div>

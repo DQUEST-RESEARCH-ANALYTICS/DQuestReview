@@ -77,7 +77,11 @@ def parse_ris(text: str) -> list:
             sp = val
         elif tag == "EP":
             ep = val
-        elif tag in RIS_MAP:
+        elif tag in RIS_MAP or tag not in ("TY", "ER", "AU", "A1", "KW", "SP", "EP"):
+            # keep every tag's raw values too (decision imports read N1 notes, LB labels, etc.)
+            rec.setdefault("_tags", {}).setdefault(tag, []).append(val)
+            if tag not in RIS_MAP:
+                continue
             key = RIS_MAP[tag]
             if key == "pmid" and not val.isdigit():
                 continue
@@ -226,10 +230,10 @@ def parse_bibtex(text: str) -> list:
 
 # ---------------------------------------------------------------- CSV
 CSV_ALIASES = {
-    "title": ["title", "article title", "document title", "ti"],
+    "title": ["title", "article title", "document title", "primary_title", "ti"],
     "abstract": ["abstract", "ab"],
     "authors": ["authors", "author", "author full names", "au"],
-    "year": ["year", "publication year", "py", "pubyear", "date"],
+    "year": ["year", "publication year", "published year", "publication_year", "py", "pubyear", "date"],
     "journal": ["journal", "source title", "source", "publication title", "journal/book", "so"],
     "volume": ["volume", "vl"],
     "issue": ["issue", "number", "is"],
@@ -262,6 +266,7 @@ def parse_csv(text: str) -> list:
             rec[field] = (r.get(col) or "").strip()
         if not (rec["title"] or rec["doi"]):
             continue
+        rec["_row"] = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
         authors = re.split(r";|\s+and\s+", rec["authors"]) if rec["authors"] else []
         keywords = re.split(r";", rec["keywords"]) if rec["keywords"] else []
         out.append(_finish(rec, authors, keywords))
