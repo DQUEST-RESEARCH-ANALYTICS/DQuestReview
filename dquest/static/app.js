@@ -90,7 +90,7 @@ window.addEventListener("load", route);
 async function route() {
   document.onkeydown = null;
   const parts = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
-  $("#userbox").innerHTML = S.user ? `${esc(S.user.display_name)} · <a href="#" id="lo">Sign out</a>` : "";
+  $("#userbox").innerHTML = S.user ? `<a href="#/account" title="Your account">${esc(S.user.display_name)}</a> · <a href="#" id="lo">Sign out</a>` : "";
   if ($("#lo")) $("#lo").onclick = (e) => { e.preventDefault(); logout(); };
   if (!S.token && !S.triedLocal) {  // desktop app: the person at this computer is signed in automatically
     S.triedLocal = true;
@@ -101,6 +101,10 @@ async function route() {
   }
   if (!S.token) { $("#tabs").classList.add("hidden"); $("#crumb").textContent = ""; return viewAuth(); }
   if (!S.ai) S.ai = await api("GET", "/api/ai/status").catch(() => ({ llm_available: false }));
+  if (parts[0] === "account") {
+    S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "/ Your account";
+    return viewAccount();
+  }
   if (parts[0] !== "p" || !parts[1]) {
     S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "";
     return viewProjects();

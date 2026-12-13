@@ -536,6 +536,75 @@ def save_my_settings(body: MeIn, user=Depends(cu)):
     return {"ok": True}
 
 
+# ---------------------------------------------------------------- deleting your own account
+def _deletion_plan(user):
+    """What deleting this account would do. Reviews the person shares with others where they are the
+    only owner block deletion: another member must be made an owner first, so nobody loses a review."""
+    rows = db.rows("""SELECT p.id, p.name, m.role,
+                        (SELECT COUNT(*) FROM members x WHERE x.project_id=p.id AND x.user_id<>?) AS others,
+                        (SELECT COUNT(*) FROM members x WHERE x.project_id=p.id AND x.user_id<>? AND x.role='owner') AS other_owners
+                      FROM projects p JOIN members m ON m.project_id=p.id WHERE m.user_id=? ORDER BY p.name""",
+                   (user["id"], user["id"], user["id"]))
+    plan = {"delete": [], "leave": [], "blocked": []}
+    for r in rows:
+        item = {"id": r["id"], "name": r["name"]}
+        if r["others"] == 0:
+            plan["delete"].append(item)               # nobody else uses it
+        elif r["role"] == "owner" and r["other_owners"] == 0:
+            plan["blocked"].append(item)              # shared, and they are its only owner
+        else:
+            plan["leave"].append(item)
+    reasons = []
+    if _is_desktop() and user["username"] == "owner":
+        reasons.append("This is the desktop app's own account. To remove your data from this computer, "
+                       "delete your reviews or uninstall DQuestReview and delete its data folder.")
+    if M.is_admin(user["id"]) and db.row("SELECT 1 FROM users WHERE id<>? AND COALESCE(deleted, 0)=0", (user["id"],)) \
+            and not db.row("SELECT 1 FROM users WHERE id<>? AND is_admin=1 AND COALESCE(deleted, 0)=0", (user["id"],)):
+        reasons.append("You are the site administrator. Make another account an administrator first "
+                       "(on the server: sudo dquest-admin make-admin USERNAME).")
+    if plan["blocked"]:
+        reasons.append("You are the only owner of shared reviews. In each review's Settings → Team, make another "
+                       "member an owner (or remove the other members) first.")
+    plan["reasons"] = reasons
+    plan["can_delete"] = not reasons
+    plan["needs_password"] = True
+    return plan
+
+
+@router.get("/api/me/deletion")
+def deletion_preview(user=Depends(cu)):
+    return _deletion_plan(user)
+
+
+class DeleteMeIn(BaseModel):
+    password: str = ""
+    confirm: str = ""
+
+
+@router.post("/api/me/delete")
+def delete_me(body: DeleteMeIn, user=Depends(cu)):
+    plan = _deletion_plan(user)
+    if not plan["can_delete"]:
+        raise HTTPException(409, " ".join(plan["reasons"]))
+    if body.confirm.strip().lower() != user["username"]:
+        raise HTTPException(400, "Type your username to confirm.")
+    full = db.row("SELECT pw_hash FROM users WHERE id=?", (user["id"],))
+    if not M._check_pw(body.password, full["pw_hash"]):
+        raise HTTPException(403, "Wrong password")
+    uid = user["id"]
+    for p in plan["delete"]:
+        M.purge_project(p["id"])
+    db.execute("DELETE FROM members WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM app_settings WHERE key LIKE ?", (f"user:{uid}:%",))
+    db.execute("UPDATE invites SET note='' WHERE used_by=?", (uid,))
+    # Screening votes, appraisals and extractions stay in shared reviews (they are part of the review's
+    # record), attributed to an anonymous "Former team member". Nothing that identifies the person remains.
+    db.execute("UPDATE users SET username=?, display_name='Former team member', pw_hash=?, is_admin=0, deleted=1 "
+               "WHERE id=?", (f"deleted-{uid}", M._hash_pw(secrets.token_urlsafe(32)), uid))
+    return {"ok": True, "deleted_reviews": len(plan["delete"]), "left_reviews": len(plan["leave"])}
+
+
 # ======================================================================= desktop mode
 def _is_desktop():
     return os.environ.get("DQUEST_DESKTOP") == "1"

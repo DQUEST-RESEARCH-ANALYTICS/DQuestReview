@@ -477,6 +477,54 @@ async function findOAPdfs(btn) {
   } finally { btn.disabled = false; btn.textContent = "Find open-access PDFs"; }
 }
 
+/* ------------------------------------------------------------ your account (also on its own page, #/account) */
+function accountPanel(me, desk) {
+  return `<div class="panel"><h2>Your account</h2><form id="mef">
+      <label>Display name</label><input name="display_name" value="${esc(me.display_name)}">
+      <label>Contact email for literature databases <span class="hint">optional; sent only to PubMed, OpenAlex and Unpaywall as their "polite use" contact, and enables Unpaywall PDF lookups</span></label><input name="contact_email" value="${esc(me.contact_email)}" placeholder="you@university.edu">
+      <label>OpenAlex API key <span class="hint">optional and free; needed only to import more than 10,000 OpenAlex records ${me.openalex_key_set ? "· a key is saved" : ""}</span></label><input name="openalex_key" type="password" placeholder="${me.openalex_key_set ? "•••••• (leave blank to keep)" : ""}">
+      <label>New password <span class="hint">${desk.desktop && me.username === "owner" ? "set one to sign in from other computers when sharing on the network (username: owner)" : "leave blank to keep"}</span></label><input name="password" type="password" autocomplete="new-password">
+      <div class="row" style="margin-top:12px"><button class="primary">Save account</button>
+      ${desk.desktop && me.username === "owner" ? "" : `<a href="#/account" class="small" style="margin-left:auto">Delete my account…</a>`}</div></form></div>`;
+}
+function bindAccountPanel() {
+  $("#mef").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.target));
+    if (!f.password) delete f.password;
+    if (!f.openalex_key) delete f.openalex_key;
+    await api("PUT", "/api/me/settings", f);
+    S.user.display_name = f.display_name; localStorage.setItem("dq_user", JSON.stringify(S.user));
+    toast("Account saved"); route();
+  };
+}
+
+async function viewAccount() {
+  const [me, desk, plan] = await Promise.all([api("GET", "/api/me/settings"), api("GET", "/api/desktop").catch(() => ({ desktop: false })),
+    api("GET", "/api/me/deletion")]);
+  const list = (xs) => `<ul class="small">${xs.map((x) => `<li>${esc(x.name)}</li>`).join("")}</ul>`;
+  app.innerHTML = `<p><a href="#/">‹ All reviews</a></p><div class="grid g2"><div>${accountPanel(me, desk)}</div>
+    <div><div class="panel danger-zone"><h2>Delete my account</h2>
+      ${plan.reasons.length ? plan.reasons.map((r) => `<div class="ai-box small">${esc(r)}</div>`).join("")
+        + (plan.blocked.length ? `<p class="small">Reviews that need another owner first:</p>${plan.blocked.map((x) => `<div class="small">• <a href="#/p/${x.id}/settings">${esc(x.name)}</a></div>`).join("")}` : "") : `
+      <p class="small">This permanently deletes your account. It cannot be undone.</p>
+      ${plan.delete.length ? `<p class="small"><b>Deleted with your account</b> (nobody else is a member):</p>${list(plan.delete)}` : ""}
+      ${plan.leave.length ? `<p class="small"><b>You will leave</b> these shared reviews. Your screening decisions, appraisals and extractions stay in them, shown as "Former team member", so your teammates' work is not changed:</p>${list(plan.leave)}` : ""}
+      <p class="small">Your name, username, password, contact email and saved keys are removed. Export anything you want to keep first.</p>
+      <form id="delme"><label>Your password</label><input name="password" type="password" autocomplete="current-password" required>
+        <label>Type your username <b>${esc(me.username)}</b> to confirm</label><input name="confirm" autocomplete="off" required>
+        <div class="row" style="margin-top:12px"><button class="danger">Delete my account permanently</button></div></form>`}
+    </div></div></div>`;
+  bindAccountPanel();
+  $("#delme") && ($("#delme").onsubmit = async (e) => {
+    e.preventDefault();
+    if (!confirm("Delete your account permanently?")) return;
+    await api("POST", "/api/me/delete", Object.fromEntries(new FormData(e.target)));
+    alert("Your account has been deleted.");
+    logout(true);
+  });
+}
+
 /* ------------------------------------------------------------ settings */
 async function viewSettings() {
   const p = S.project, own = isOwner(), dis = own ? "" : "disabled";
@@ -488,12 +536,7 @@ async function viewSettings() {
     <div class="grid g2"><div><label>Reviewers per record</label><select name="reviewers_required" ${dis}>${[1, 2, 3].map((n) => `<option ${p.reviewers_required === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
     <div><label>Blind mode</label><select name="blind" ${dis}><option value="1" ${p.blind ? "selected" : ""}>On: reviewers can't see each other's decisions</option><option value="0" ${!p.blind ? "selected" : ""}>Off: decisions visible to all</option></select></div></div>
     ${own ? `<div class="row" style="margin-top:14px"><button class="primary">Save</button></div>` : ""}</form></div>
-    <div class="panel"><h2>Your account</h2><form id="mef">
-      <label>Display name</label><input name="display_name" value="${esc(me.display_name)}">
-      <label>Contact email for literature databases <span class="hint">optional; sent only to PubMed, OpenAlex and Unpaywall as their "polite use" contact, and enables Unpaywall PDF lookups</span></label><input name="contact_email" value="${esc(me.contact_email)}" placeholder="you@university.edu">
-      <label>OpenAlex API key <span class="hint">optional and free; needed only to import more than 10,000 OpenAlex records ${me.openalex_key_set ? "· a key is saved" : ""}</span></label><input name="openalex_key" type="password" placeholder="${me.openalex_key_set ? "•••••• (leave blank to keep)" : ""}">
-      <label>New password <span class="hint">${desk.desktop && me.username === "owner" ? "set one to sign in from other computers when sharing on the network (username: owner)" : "leave blank to keep"}</span></label><input name="password" type="password" autocomplete="new-password">
-      <div class="row" style="margin-top:12px"><button class="primary">Save account</button></div></form></div></div>
+    ${accountPanel(me, desk)}</div>
     <div><div class="panel"><h2>Team</h2><table>${p.members.map((m) => `<tr><td>${esc(m.display_name)} <span class="muted small">@${esc(m.username)}</span></td><td>${pill(m.role)}</td>
       <td>${own && m.id !== S.user.id ? `<button class="small danger" data-rm="${m.id}">Remove</button>` : ""}</td></tr>`).join("")}</table>
       ${own ? `<form id="mf" class="row" style="margin-top:10px"><input name="username" placeholder="Username of a registered user" required>
@@ -510,15 +553,7 @@ async function viewSettings() {
       <div class="panel" id="labelmgr"></div>
       ${own ? `<div class="panel"><h2>Danger zone</h2><button class="danger" id="delp">Delete this review</button></div>` : ""}</div></div>`;
   renderLabelManager($("#labelmgr"));
-  $("#mef").onsubmit = async (e) => {
-    e.preventDefault();
-    const f = Object.fromEntries(new FormData(e.target));
-    if (!f.password) delete f.password;
-    if (!f.openalex_key) delete f.openalex_key;
-    await api("PUT", "/api/me/settings", f);
-    S.user.display_name = f.display_name; localStorage.setItem("dq_user", JSON.stringify(S.user));
-    toast("Account saved"); route();
-  };
+  bindAccountPanel();
   renderKeyPanel($("#keypanel"));
   $("#share") && ($("#share").onchange = async () => { await api("PUT", "/api/desktop", { share: $("#share").checked }); toast("Saved. Restart DQuestReview to apply.", 4000); viewSettings(); });
   if (!own) return;

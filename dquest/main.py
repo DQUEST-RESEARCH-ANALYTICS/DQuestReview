@@ -104,7 +104,7 @@ def is_admin(uid: int) -> bool:
         return True
     if db.row("SELECT 1 FROM users WHERE is_admin=1"):
         return False
-    first = db.row("SELECT MIN(id) AS id FROM users")
+    first = db.row("SELECT MIN(id) AS id FROM users WHERE COALESCE(deleted, 0)=0")
     return bool(first and first["id"] == uid)
 
 
@@ -119,6 +119,8 @@ def create_user(username: str, password: str, display_name: Optional[str] = None
         raise HTTPException(400, "Username ≥2 characters and password ≥6 characters required")
     if not re.fullmatch(r"[a-z0-9._@-]+", uname):
         raise HTTPException(400, "Username may contain only letters, digits and . _ @ -")
+    if uname.startswith("deleted-"):
+        raise HTTPException(400, "Usernames may not start with 'deleted-'")
     if db.row("SELECT id FROM users WHERE username=?", (uname,)):
         raise HTTPException(409, "Username already taken")
     cur = db.execute("INSERT INTO users(username, display_name, pw_hash, is_admin) VALUES (?,?,?,?)",
@@ -154,7 +156,7 @@ def register(c: Credentials):
 
 @app.post("/api/login")
 def login(c: Credentials):
-    u = db.row("SELECT * FROM users WHERE username=?", (c.username.strip().lower(),))
+    u = db.row("SELECT * FROM users WHERE username=? AND COALESCE(deleted, 0)=0", (c.username.strip().lower(),))
     if not u or not _check_pw(c.password, u["pw_hash"]):
         raise HTTPException(401, "Wrong username or password")
     tok = secrets.token_urlsafe(32)
@@ -380,10 +382,20 @@ def update_project(pid: int, body: ProjectIn, user=Depends(current_user)):
     return {"ok": True}
 
 
+def purge_project(pid: int):
+    """Delete a review, everything in it, and its PDF files on disk."""
+    db.execute("DELETE FROM projects WHERE id=?", (pid,))
+    for f in pdf_dir().glob(f"{int(pid)}_*.pdf"):
+        try:
+            f.unlink()
+        except OSError:
+            pass
+
+
 @app.delete("/api/projects/{pid}")
 def delete_project(pid: int, user=Depends(current_user)):
     require_owner(membership(pid, user))
-    db.execute("DELETE FROM projects WHERE id=?", (pid,))
+    purge_project(pid)
     return {"ok": True}
 
 
