@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · DQuestReview</title>
+<meta name="description" content="How DQuestReview handles your information on the website, in the Windows app and in the online version.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --bg: #ffffff; --bg2: #f3f6fa; --panel: #ffffff; --ink: #0c1937; --ink2: #3a4560; --muted: #5d6880; --line: #e1e6ef;
+  --navy: #0c1937; --accent: #0874a6; --accent-ink: #ffffff; --accent-soft: #e3f4fa;
+  --brand-cyan: #0e9fd6; --brand-mint: #1ccfb8; --grad-a: #0874a6; --grad-b: #0b8f7e;
+  --ok: #1f8a4c; --ok-bg: #e3f4ea; --warn: #b07a10; --warn-bg: #fbf1dc;
+  --shadow: 0 1px 2px rgba(17,26,46,.06), 0 12px 32px -12px rgba(17,26,46,.18);
+  --radius: 14px; --wrap: 1160px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1124; --bg2: #0e1730; --panel: #121c36; --ink: #e8edf5; --ink2: #c3cbdb; --muted: #93a0b8; --line: #24304d;
+    --navy: #e8edf5; --accent: #34c3ee; --accent-ink: #0c1937; --accent-soft: #12304a;
+    --grad-a: #34c3ee; --grad-b: #34f0c9;
+    --ok: #5ccf8b; --ok-bg: #183126; --warn: #e0b155; --warn-bg: #382d16;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.6);
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; display: block; }
+a { color: var(--accent); }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.015em; margin: 0 0 .5em; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 800; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 750; }
+h3 { font-size: 1.08rem; font-weight: 650; }
+p { margin: 0 0 1em; }
+.wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 16px; }
+section { padding: 84px 0; }
+.alt { background: var(--bg2); border-block: 1px solid var(--line); }
+.eyebrow { display: inline-block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+.lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--ink2); max-width: 46em; }
+.center { text-align: center; } .center .lead { margin-inline: auto; }
+.muted { color: var(--muted); } .small { font-size: .88rem; }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 10px; font-weight: 650; text-decoration: none; border: 1px solid transparent; transition: transform .12s ease, box-shadow .12s ease, background .12s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px -8px var(--accent); }
+.btn-ghost { background: var(--panel); color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); }
+.btn svg { width: 18px; height: 18px; flex: none; }
+
+/* header */
+header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.nav { display: flex; align-items: center; gap: 22px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.12rem; color: var(--ink); text-decoration: none; }
+.logo img { width: 32px; height: 32px; flex: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .logo img { border-radius: 22%; box-shadow: 0 0 0 1px #3a4458; } }
+.nav-links { display: flex; gap: 22px; margin-left: 12px; }
+.nav-links a { color: var(--ink2); text-decoration: none; font-weight: 550; font-size: .95rem; }
+.nav-links a:hover { color: var(--accent); }
+.nav .spacer { flex: 1; }
+.nav .btn { padding: 9px 16px; font-size: .93rem; }
+.menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); }
+@media (max-width: 860px) {
+  .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .nav-links a { padding: 14px 16px; border-top: 1px solid var(--line); }
+  .nav-links.open { display: flex; }
+  .menu-btn { display: inline-flex; }
+  .nav .btn-desktop { display: none; }
+}
+
+/* hero */
+.hero { padding: 72px 0 40px; background: radial-gradient(1100px 480px at 85% -10%, var(--accent-soft), transparent 70%); }
+.badge { display: inline-flex; align-items: center; gap: 8px; background: var(--ok-bg); color: var(--ok); font-weight: 700; font-size: .85rem; padding: 6px 12px; border-radius: 999px; margin-bottom: 18px; }
+.badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 14px; }
+.hero h1 span { color: var(--accent); background: linear-gradient(90deg, var(--grad-a), var(--grad-b)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.shot { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--panel); box-shadow: var(--shadow); }
+.shot .bar { display: flex; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.shot .bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.hero .shot { margin-top: 48px; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 7px 14px; font-size: .92rem; font-weight: 550; color: var(--ink2); }
+.chip b { color: var(--accent); font-weight: 700; }
+
+/* steps */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; counter-reset: s; }
+@media (max-width: 900px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .steps { grid-template-columns: minmax(0, 1fr); } }
+.step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; position: relative; }
+.step::before { counter-increment: s; content: counter(s); position: absolute; top: 20px; right: 20px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .9rem; color: var(--accent); background: var(--accent-soft); }
+.step h3 { padding-right: 40px; }
+.step p { color: var(--ink2); font-size: .96rem; margin: 0; }
+
+/* showcase */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 34px 0 22px; }
+.tab { border: 1px solid var(--line); background: var(--panel); color: var(--ink2); padding: 9px 16px; border-radius: 999px; font: inherit; font-weight: 600; font-size: .93rem; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.panelx { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 34px; align-items: center; }
+@media (max-width: 900px) { .panelx { grid-template-columns: minmax(0, 1fr); } }
+.panelx ul { padding-left: 1.1em; margin: 0; color: var(--ink2); }
+.panelx li { margin-bottom: .45em; }
+.panelx[hidden] { display: none; }
+
+/* feature grid */
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; }
+@media (max-width: 900px) { .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid3 { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.card .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 14px; }
+.card .ic svg { width: 22px; height: 22px; }
+.card p { color: var(--ink2); font-size: .96rem; margin: 0; }
+
+/* split */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.ticks { list-style: none; padding: 0; margin: 18px 0 0; }
+.ticks li { padding-left: 30px; position: relative; margin-bottom: 12px; color: var(--ink2); }
+.ticks li::before { content: ""; position: absolute; left: 0; top: 4px; width: 18px; height: 18px; border-radius: 50%; background: var(--ok-bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f8a4c' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/12px no-repeat; }
+.ticks b { color: var(--ink); }
+.modes { display: grid; gap: 14px; }
+.mode { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; gap: 16px; align-items: flex-start; }
+.mode .ic { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.mode .ic svg { width: 22px; height: 22px; }
+.mode h3 { margin-bottom: 4px; }
+.mode p { margin: 0; color: var(--ink2); font-size: .95rem; }
+
+/* pricing */
+.price-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; margin-top: 40px; align-items: stretch; }
+@media (max-width: 900px) { .price-wrap { grid-template-columns: minmax(0, 1fr); } }
+.price { background: var(--panel); border: 2px solid var(--accent); border-radius: 18px; padding: 30px; box-shadow: var(--shadow); }
+.price .amount { font-size: 3rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.price .amount small { font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.price .ticks { columns: 2; column-gap: 24px; }
+@media (max-width: 600px) { .price .ticks { columns: 1; } }
+.price .ticks li { break-inside: avoid; }
+.later { background: var(--bg2); border: 1px dashed var(--line); border-radius: 18px; padding: 30px; }
+.later h3 { font-size: 1.2rem; }
+
+/* faq */
+.faq { max-width: 820px; margin: 36px auto 0; }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px 20px; margin-bottom: 12px; }
+summary { cursor: pointer; font-weight: 650; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--accent); font-weight: 800; font-size: 1.2rem; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--ink2); }
+
+/* cta band */
+.band { background: radial-gradient(700px 320px at 100% 0%, rgba(28,207,184,.28), transparent 70%), radial-gradient(700px 360px at 0% 100%, rgba(14,159,214,.30), transparent 70%), #0c1937; color: #fff; border-radius: 22px; padding: 52px 32px; text-align: center; }
+.band h2 { color: #fff; }
+.band p { color: rgba(255,255,255,.88); max-width: 40em; margin-inline: auto; }
+.band .btn-primary { background: #fff; color: #0c1937; box-shadow: none; }
+.band .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.55); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .band { border: 1px solid var(--line); } }
+
+footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84px; }
+.foot { display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.foot a { color: var(--ink2); text-decoration: none; font-size: .93rem; }
+.foot a:hover { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* ---- sub-pages: support and privacy ---- */
+.page-head { padding: 56px 0 28px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.page-head h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+.page-head .lede { font-size: 1.12rem; color: var(--ink2); max-width: 42em; margin: 0; }
+.page-body { padding: 44px 0 72px; }
+.prose { max-width: 46em; }
+.prose h2 { font-size: clamp(1.3rem, 2.4vw, 1.6rem); margin-top: 2.2em; padding-top: .2em; }
+.prose h2:first-child { margin-top: 0; }
+.prose h3 { font-size: 1.08rem; margin-top: 1.6em; }
+.prose p, .prose li { color: var(--ink2); }
+.prose ul { padding-left: 1.2em; }
+.prose li { margin: .35em 0; }
+.prose table { width: 100%; border-collapse: collapse; margin: 1em 0 1.4em; font-size: .94rem; }
+.prose th, .prose td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.prose th { color: var(--ink); font-weight: 650; background: var(--bg2); }
+.table-scroll { overflow-x: auto; }
+.meta-line { font-size: .9rem; color: var(--muted); margin: 14px 0 0; }
+.toc { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 22px; margin: 0 0 8px; background: var(--panel); }
+.toc ol { margin: 6px 0 0; padding-left: 1.3em; columns: 2; column-gap: 32px; }
+.toc li { margin: .25em 0; break-inside: avoid; }
+.toc a { text-decoration: none; }
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 14px 18px; border-radius: 0 10px 10px 0; color: var(--ink); margin: 1.2em 0; }
+.ph { background: #fff2b8; color: #4a3b00; padding: 0 4px; border-radius: 4px; font-weight: 600; }
+.draft-banner { background: #fff2b8; color: #4a3b00; text-align: center; font-size: .9rem; padding: 8px 16px; }
+.give { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 18px 0 8px; }
+.give .card h3 { margin-top: 0; font-size: 1.12rem; }
+.give .card p { margin-bottom: 16px; }
+.give .card .btn { margin-top: auto; align-self: flex-start; }
+.give .card { display: flex; flex-direction: column; }
+.costs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin: 16px 0; }
+.cost { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--panel); }
+.cost b { display: block; color: var(--ink); margin-bottom: 4px; }
+.cost span { color: var(--ink2); font-size: .94rem; }
+.cite { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .9rem; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; color: var(--ink); overflow-wrap: anywhere; }
+.free-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px 28px; padding: 0; list-style: none; }
+.free-list li { padding-left: 0; }
+.free-list b { color: var(--ink); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ph, :root:not([data-theme="light"]) .draft-banner { background: #4a3d0c; color: #ffe9a0; }
+}
+@media (max-width: 640px) { .toc ol { columns: 1; } .prose th, .prose td { padding: 8px; } }
+@media print { header.top, footer, .draft-banner, .toc { display: none; } .page-head { background: none; } }
+</style>
+</head>
+<body>
+<div class="draft-banner" role="note">Draft for review. Highlighted items in [brackets] must be completed before this page is published.</div>
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="DQuestReview home">
+      <img src="images/dquest-icon.svg" alt="" width="32" height="32">
+      DQuestReview
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="index.html#workflow">How it works</a>
+      <a href="index.html#features">Features</a>
+      <a href="index.html#data">Your data</a>
+      <a href="index.html#pricing">Pricing</a>
+      <a href="index.html#faq">FAQ</a>
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md">Manual</a>
+    </nav>
+    <span class="spacer"></span>
+    <a class="btn btn-primary btn-desktop" href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases">Download beta</a>
+    <button class="menu-btn" id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="navlinks">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+<main>
+<section class="page-head">
+  <div class="wrap">
+    <span class="eyebrow">Privacy</span>
+    <h1>Privacy policy</h1>
+    <p class="lede">How DQuestReview handles your information: on our website, in the Windows app and in the online version.</p>
+    <p class="meta-line">Effective <span class="ph">[date]</span> · Last updated <span class="ph">[date]</span></p>
+  </div>
+</section>
+<section class="page-body">
+  <div class="wrap">
+<div class="prose">
+<nav class="toc" aria-label="Contents"><b>Contents</b>
+<ol>
+  <li><a href="#summary">Summary</a></li>
+  <li><a href="#who">Who we are</a></li>
+  <li><a href="#desktop">The Windows app</a></li>
+  <li><a href="#online">The online version</a></li>
+  <li><a href="#services">Services the app connects to</a></li>
+  <li><a href="#website">This website</a></li>
+  <li><a href="#contact-us">When you contact or support us</a></li>
+  <li><a href="#sharing">Who we share information with</a></li>
+  <li><a href="#transfers">International transfers</a></li>
+  <li><a href="#retention">How long we keep information</a></li>
+  <li><a href="#security">Security</a></li>
+  <li><a href="#rights">Your rights</a></li>
+  <li><a href="#review-content">Content of your reviews</a></li>
+  <li><a href="#children">Children</a></li>
+  <li><a href="#changes">Changes to this policy</a></li>
+</ol>
+</nav>
+
+<h2 id="summary">1. Summary</h2>
+<ul>
+  <li><b>The Windows app keeps your reviews on your own computer.</b> We do not receive them, and the app does not send usage statistics to us.</li>
+  <li><b>The online version</b> at <span class="ph">[review.yourdomain.com]</span> stores your account and reviews on a server we rent, so we can run the service for you.</li>
+  <li>We do not sell your information, show advertising, or use your reviews to train AI models. The relevance ranking in DQuestReview learns only from the decisions in the same review.</li>
+  <li>This website uses no cookies, analytics or tracking.</li>
+  <li>You can ask us for a copy of your information, ask us to correct it, or ask us to delete it.</li>
+</ul>
+
+<h2 id="who">2. Who we are</h2>
+<p>DQuestReview is made by <b>Data Quest Consults Ltd</b>, a company registered in Nigeria (RC 2024045) and trading as DQuest Research &amp; Analytics. We are the data controller for the information described in this policy.</p>
+<p>Contact for privacy questions and requests: <span class="ph">[privacy@yourdomain.com]</span>. Postal address: available on request.</p>
+<p>This policy follows the Nigeria Data Protection Act 2023. Where the EU or UK General Data Protection Regulation applies to you, we also follow it.</p>
+<p>If your university, employer or another organisation runs DQuestReview on its own server, that organisation decides how your information is used there, and its own privacy policy applies. This policy covers only the website, the Windows app and the online version that we run.</p>
+
+<h2 id="desktop">3. The Windows app</h2>
+<p>When you use DQuestReview on your own computer:</p>
+<ul>
+  <li>Your reviews, records, decisions, PDFs and settings are stored in a folder on your computer (<code>%APPDATA%\DQuestReview</code>). We have no access to them.</li>
+  <li>You do not need an account, and the app does not send usage statistics, crash reports or analytics to us.</li>
+  <li>The app connects to other services only when you use a feature that needs them. These are listed in <a href="#services">section 5</a>.</li>
+  <li><b>Sharing on your network:</b> if you turn this on, people on the same network can open your reviews with accounts you allow. The information stays on your computer.</li>
+  <li><b>Share online for testing:</b> if you turn this on, the app opens a temporary connection through Cloudflare so people outside your network can reach it. While it is on, traffic to your computer passes through Cloudflare's network. Turn it off when you have finished.</li>
+</ul>
+
+<h2 id="online">4. The online version</h2>
+<p>When you use DQuestReview at <span class="ph">[review.yourdomain.com]</span>, we collect and use the following.</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Information</th><th>Why we use it</th><th>Legal basis</th></tr></thead>
+  <tbody>
+    <tr><td><b>Account:</b> username, display name, and your password stored as a salted hash (we cannot read your password)</td><td>To create your account and sign you in</td><td>Providing the service you asked for (contract)</td></tr>
+    <tr><td><b>Invitations:</b> the invite code, the note the inviter wrote, who invited you and when</td><td>To keep sign-up invite-only and prevent misuse</td><td>Legitimate interests (security)</td></tr>
+    <tr><td><b>Sign-in token:</b> a random code saved in your browser's local storage, not a cookie</td><td>To keep you signed in until you sign out</td><td>Providing the service (contract)</td></tr>
+    <tr><td><b>Review content:</b> records you import, screening decisions, labels, notes, PDFs, appraisals, extraction data, analyses and the team members of each review</td><td>To run your reviews and show them to the team members you add</td><td>Providing the service (contract)</td></tr>
+    <tr><td><b>Contact email</b> (optional, in Settings)</td><td>Sent to PubMed, OpenAlex and Unpaywall when you search or look for open-access PDFs, as those services ask</td><td>Your consent; remove it at any time in Settings</td></tr>
+    <tr><td><b>Server logs:</b> IP address, date and time, and the page or action requested</td><td>To keep the service secure, investigate misuse and fix errors</td><td>Legitimate interests (security)</td></tr>
+    <tr><td><b>Backups:</b> a nightly copy of the database</td><td>To restore the service and your work after a failure</td><td>Legitimate interests (reliability)</td></tr>
+  </tbody>
+</table>
+</div>
+<p><b>Who can see your reviews.</b> The team members you, or the owner of a review, add to it. Our administrators open review content only when it is needed to keep the service running, to fix a problem you report, or to meet a legal obligation.</p>
+
+<h2 id="services">5. Services the app connects to</h2>
+<p>These connections happen only when you use the feature, in both the Windows app and the online version. Each service handles what it receives under its own privacy policy.</p>
+<div class="table-scroll">
+<table>
+  <thead><tr><th>Service</th><th>When</th><th>What is sent</th></tr></thead>
+  <tbody>
+    <tr><td>PubMed (US National Library of Medicine)</td><td>You search PubMed in the app</td><td>Your search query, and your contact email if you saved one</td></tr>
+    <tr><td>OpenAlex</td><td>You search OpenAlex or look for open-access PDFs</td><td>Your search query or the DOIs of your records, and your contact email if you saved one</td></tr>
+    <tr><td>Unpaywall</td><td>You look for open-access PDFs and have saved a contact email</td><td>The DOIs of your records and your contact email</td></tr>
+    <tr><td>Anthropic (Claude)</td><td>You use a Claude feature, such as relevance scores with reasons or extraction suggestions</td><td>The titles, abstracts or PDF text needed for that task, and your instructions. This uses an Anthropic API key or Claude subscription you or your review owner provide, under Anthropic's terms</td></tr>
+    <tr><td>Cloudflare</td><td>You turn on <i>Share online for testing</i> in the Windows app</td><td>The traffic between your testers and your computer</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="website">6. This website</h2>
+<p>This website is hosted on GitHub Pages <span class="ph">[update if the site moves to your own hosting]</span>. It sets no cookies and uses no analytics, advertising or tracking scripts. GitHub may record your IP address when you visit, to keep its service secure; see GitHub's privacy statement.</p>
+<p>Downloads and feedback use GitHub. Anything you post on the feedback page is <b>public</b>, so do not include personal or confidential information there.</p>
+
+<h2 id="contact-us">7. When you contact or support us</h2>
+<p>If you email us, we use your name, email address and message to reply, and keep the correspondence as long as needed to deal with it.</p>
+<p>If you give financial support, the payment provider (<span class="ph">[Paystack / Flutterwave / Open Collective]</span>) processes your payment details. We receive your name, email address, the amount and the date, which we use to thank you, keep accounting records required by law, and, only if you agree, list you as a supporter.</p>
+
+<h2 id="sharing">8. Who we share information with</h2>
+<p>We do not sell or rent personal information. We share it only with:</p>
+<ul>
+  <li><b>Hostinger</b>, which provides the server for the online version and stores its data and backups, under a data processing agreement;</li>
+  <li><b>payment providers</b>, when you give financial support;</li>
+  <li><b>the services in section 5</b>, only when you use those features;</li>
+  <li><b>authorities</b>, when the law requires it, or to protect the rights and safety of our users or others.</li>
+</ul>
+
+<h2 id="transfers">9. International transfers</h2>
+<p>The online version's server is located in <span class="ph">[United Kingdom / France]</span>, outside Nigeria, and some services in section 5 are based in the United States. When information leaves Nigeria, or the EU or UK, we rely on the safeguards the law allows, such as the provider's data processing terms and standard contractual clauses, and on the protections described in this policy.</p>
+
+<h2 id="retention">10. How long we keep information</h2>
+<ul>
+  <li><b>Account and review content:</b> while your account is active. When you ask us to delete your account, we delete it within 30 days. Reviews you own are deleted with your account, unless you first transfer them to another team member.</li>
+  <li><b>Backups:</b> each nightly backup is kept for 14 days, so deleted information leaves the backups within 14 days of deletion.</li>
+  <li><b>Server logs:</b> up to <span class="ph">[30]</span> days, unless needed to investigate a security incident.</li>
+  <li><b>Payment and accounting records:</b> as long as Nigerian tax and company law requires.</li>
+  <li><b>Email correspondence:</b> up to two years after the matter is closed.</li>
+</ul>
+
+<h2 id="security">11. Security</h2>
+<p>The online version uses encrypted connections (HTTPS), stores passwords only as salted hashes, keeps sign-up invite-only, restricts server access to our administrators, and backs up the database every night. No system is completely secure. If a breach affects your personal information, we will notify the Nigeria Data Protection Commission within 72 hours where the law requires it, and tell affected users without undue delay.</p>
+
+<h2 id="rights">12. Your rights</h2>
+<p>You have the right to:</p>
+<ul>
+  <li>ask what personal information we hold about you and get a copy;</li>
+  <li>have inaccurate information corrected;</li>
+  <li>have your information deleted;</li>
+  <li>restrict or object to how we use it;</li>
+  <li>receive your information in a portable format (the app's exports already give you your review data);</li>
+  <li>withdraw consent at any time, where we rely on consent.</li>
+</ul>
+<p>To use these rights, write to <span class="ph">[privacy@yourdomain.com]</span> from the email address linked to your request, or tell us your username. We will reply within 30 days. There is no charge.</p>
+<p>If you are not satisfied with our response, you can complain to the <b>Nigeria Data Protection Commission</b> (ndpc.gov.ng). If you are in the EU or UK, you can also complain to your local data protection authority.</p>
+
+<h2 id="review-content">13. Content of your reviews</h2>
+<p>DQuestReview is designed for published research literature. Please do not upload information that identifies patients or research participants. If your review includes unpublished, confidential or sensitive material, check that your institution allows you to store it with an online service before uploading it. The Windows app or your institution's own server may be more suitable.</p>
+<p>The owner of each review decides what is added to it and who can see it.</p>
+
+<h2 id="children">14. Children</h2>
+<p>DQuestReview is intended for adults doing research. It is not directed at children under 18, and we do not knowingly collect their information.</p>
+
+<h2 id="changes">15. Changes to this policy</h2>
+<p>We will update this page when our practices change and show the new date at the top. If a change affects how we use information you have already given us, we will tell users of the online version in the app or by email before it takes effect.</p>
+</div>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a class="logo" href="index.html" style="font-size:1rem">
+        <img src="images/dquest-icon.svg" alt="" width="26" height="26" style="width:26px;height:26px">
+        DQuestReview
+      </a>
+      <p class="small muted" style="margin:8px 0 0">© 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research &amp; Analytics · Beta software. Screenshots show example data.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md">User manual</a>
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md">Tester guide</a>
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/SERVER_SETUP.md">Server setup</a>
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases">Downloads</a>
+      <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">Feedback</a>
+      <a href="support.html">Support us</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </div>
+</footer>
+<script>
+  const mb = document.getElementById("menubtn"), nl = document.getElementById("navlinks");
+  mb.addEventListener("click", () => { const o = nl.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
+</script>
+</body>
+</html>
