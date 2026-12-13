@@ -76,11 +76,11 @@ function projectTabs() {
     ["overview", "Overview"], ["protocol", "Protocol"], ["import", "Import"], ["duplicates", "Duplicates"],
     ["records", "Records"], ["screen", "Title/abstract"], ["fulltext", "Full text"], ["conflicts", "Conflicts"],
     ["rob", scoping ? "Critical appraisal" : "Risk of bias", "rob"], ["extraction", scoping ? "Data charting" : "Data extraction"],
-    ["meta", "Meta-analysis", "meta"], ["grade", "GRADE", "grade"], ["map", "Evidence map", "map"],
+    ["meta", "Meta-analysis", "meta"], ["grade", "GRADE", "grade"], ["qual", "Qualitative synthesis", "qual"], ["map", "Evidence map", "map"],
     ["prisma", m.reporting === "PRISMA-ScR" ? "PRISMA-ScR flow" : "PRISMA flow"], ["reporting", "Reporting checklist"],
     ["export", "Export"], ["settings", "Settings"],
   ];
-  return tabs.filter(([, , mod]) => !mod || m.modules[mod] !== "off").map(([k, l, mod]) =>
+  return tabs.filter(([, , mod]) => !mod || (m.modules[mod] || "off") !== "off").map(([k, l, mod]) =>
     [k, l + (mod && m.modules[mod] === "optional" ? ' <span class="muted small">(optional)</span>' : "")]);
 }
 
@@ -121,7 +121,7 @@ async function route() {
   const views = { overview: viewOverview, import: viewImport, duplicates: viewDuplicates, screen: () => viewScreen("ta"),
     fulltext: () => viewScreen("ft"), conflicts: viewConflicts, rob: viewRob, extraction: viewExtraction,
     prisma: viewPrisma, export: viewExport, settings: viewSettings, protocol: viewProtocol, reporting: viewReporting,
-    grade: viewGrade, meta: viewMeta, map: viewMap, records: viewRecords };
+    grade: viewGrade, meta: viewMeta, map: viewMap, records: viewRecords, qual: viewQual };
   try { await (views[tab] || viewOverview)(); } catch (e) { console.error(e); }
 }
 const isOwner = () => S.project?.my_role === "owner";
@@ -347,8 +347,8 @@ async function showRecord(rid) {
 async function viewImport() {
   const imps = await api("GET", P("/imports"));
   app.innerHTML = `<div class="grid g2"><div>${searchPanelHTML()}<div class="panel"><h2>Import a file</h2>
-    <p class="muted small">RIS (EndNote, Zotero, Mendeley, Scopus, Embase, Web of Science), BibTeX, PubMed/MEDLINE (.nbib) or CSV. Import each database search as a separate file so the PRISMA diagram can count sources.</p>
-    <form id="imf"><label>File(s)</label><input type="file" name="file" multiple required accept=".ris,.bib,.bibtex,.nbib,.txt,.csv,.tsv,.enw">
+    <p class="muted small">RIS (EndNote, Zotero, Mendeley, Scopus, Embase, Web of Science), BibTeX, PubMed/MEDLINE (.nbib), CSV or Excel. Import each database search as a separate file so the PRISMA diagram can count sources.</p>
+    <form id="imf"><label>File(s)</label><input type="file" name="file" multiple required accept=".ris,.bib,.bibtex,.nbib,.txt,.csv,.tsv,.enw,.xlsx">
     <label>Source name</label><input name="source_name" placeholder="e.g. MEDLINE (Ovid), Embase, CENTRAL">
     <label>Source type (PRISMA)</label><select name="source_type"><option value="database">Database</option><option value="register">Register (e.g. ClinicalTrials.gov)</option><option value="other">Other (citation searching, websites…)</option></select>
     <div class="row" style="margin-top:14px"><button class="primary">Import</button><span id="imst" class="muted"></span></div></form></div>
@@ -956,6 +956,7 @@ function viewExport() {
     ${item("Risk of bias", "Long format: study × reviewer × domain with judgment and support.", [["CSV", "/export/rob?fmt=csv"], ["Excel", "/export/rob?fmt=xlsx"]])}
     ${item("PRISMA counts", "Numbers for every box of the PRISMA 2020 flow diagram.", [["CSV", "/export/prisma?fmt=csv"], ["Excel", "/export/prisma?fmt=xlsx"]])}
     ${S.project.method.modules.meta !== "off" ? item("Meta-analysis", "Study-level data and effects with pooled results for every analysis; R (meta/metafor) and Stata scripts are on the Meta-analysis tab.", [["CSV", "/export/meta?fmt=csv"], ["Excel", "/export/meta?fmt=xlsx"]]) : ""}
+    ${(S.project.method.modules.qual || "off") !== "off" ? item("Qualitative synthesis", "Summary of qualitative findings with GRADE-CERQual, codebook, coded excerpts and framework matrix.", [["Excel", "/export/qual"]]) : ""}
     ${S.project.method.modules.grade !== "off" ? item("GRADE summary of findings", "Certainty of evidence per outcome with reasons for rating down or up.", [["CSV", "/export/grade?fmt=csv"], ["Excel", "/export/grade?fmt=xlsx"]]) : ""}
     ${item(`${esc(S.project.method.reporting)} checklist`, "Reporting checklist with status and manuscript location for each item.", [["CSV", "/export/reporting?fmt=csv"], ["Excel", "/export/reporting?fmt=xlsx"]])}
     ${item("Included studies", "References of included studies for your reference manager.", [["RIS", "/export/included.ris"]])}

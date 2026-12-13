@@ -128,3 +128,36 @@ main.wide { max-width: none; }
   .rv-side, .rv-detail { position: static; max-height: none; }
   .rv-rows { max-height: 55vh; }
 }
+
+/* Qualitative synthesis */
+.q-seg { max-width: 640px; margin: 4px 0 0; }
+.q-coding { display: grid; grid-template-columns: 220px minmax(300px, 1.2fr) minmax(300px, 1fr); gap: 14px; align-items: start; }
+.q-coding > .panel { margin-bottom: 0; min-width: 0; }
+.q-studies { position: sticky; top: 58px; max-height: calc(100vh - 72px); overflow: auto; padding: 12px; }
+.q-studies h3 { margin-top: 0; }
+.q-text { white-space: pre-wrap; line-height: 1.6; max-height: 62vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); font-size: .93rem; }
+.q-text::selection, .q-text *::selection { background: var(--hl-inc); }
+.q-form { position: sticky; top: 58px; }
+.q-filter { margin-bottom: 6px; }
+.q-picker { max-height: 220px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; background: var(--panel); }
+.q-pick { display: flex; align-items: center; gap: 6px; font-weight: 400; margin: 2px 0; cursor: pointer; font-size: .9rem; }
+.q-pick input { width: auto; margin: 0; }
+.q-ind { display: inline-block; width: calc(var(--d) * 18px); flex: none; }
+.q-ex { border-top: 1px solid var(--line); padding: 10px 0; }
+.q-ex:first-of-type { border-top: 0; }
+blockquote { margin: 0 0 8px; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 6px 6px 0; white-space: pre-wrap; }
+blockquote.author { border-left-color: var(--muted); font-style: italic; }
+.q-edit { margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: 8px; }
+.q-tree td { vertical-align: top; }
+.q-top { color: var(--ink); }
+.q-acts { white-space: nowrap; text-align: right; }
+.q-study { margin: 12px 0 6px; font-size: .95rem; }
+.q-matrix th.q-col { vertical-align: bottom; height: 120px; white-space: nowrap; padding: 4px; }
+.q-matrix th.q-col span { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; font-size: .85rem; }
+.q-cell { text-align: center; font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), transparent); min-width: 34px; }
+.q-comp textarea { margin-top: 4px; }
+@media (max-width: 1100px) {
+  .q-coding { grid-template-columns: minmax(0, 1fr); }
+  .q-studies, .q-form { position: static; max-height: none; }
+}
+.q-g4 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }

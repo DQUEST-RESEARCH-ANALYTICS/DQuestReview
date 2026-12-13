@@ -1171,7 +1171,14 @@ def study_label(r: dict) -> str:
     if r.get("_label"):
         return r["_label"]
     first = (r.get("authors") or "").split(";")[0].strip()
-    surname = first.split(",")[0] if "," in first else (first.split(" ")[-1] if first else "Anon")
+    if "," in first:
+        surname = first.split(",")[0]
+    elif first:
+        toks = first.split()
+        # "Otieno A" / "Smith JK" (surname then initials, as PubMed and Rayyan write) vs "Jane Smith"
+        surname = toks[0] if len(toks) > 1 and re.fullmatch(r"(?:[A-Z]\.?){1,3}", toks[-1]) else toks[-1]
+    else:
+        surname = "Anon"
     return f"{surname} {r.get('year') or 'n.d.'}"
 
 
@@ -1403,7 +1410,8 @@ def export(pid: int, what: str, fmt: str = "csv", consensus_only: bool = False, 
     if what == "workbook":
         mods = methods.review_type(p.get("review_type"))["modules"]
         chart = "Data charting" if p.get("review_type") == "scoping_review" else "Data extraction"
-        sheets = {methods.review_type(p.get("review_type"))["reporting"].replace("PRISMA-ScR", "PRISMA-ScR flow"): _prisma_rows(p, user),
+        flow = "PRISMA-ScR flow" if methods.review_type(p.get("review_type"))["reporting"] == "PRISMA-ScR" else "PRISMA 2020"
+        sheets = {flow: _prisma_rows(p, user),
                   "Screening": _screening_rows(p, user), chart: _extraction_rows(p, user, consensus_only)}
         if mods["rob"] != "off":
             sheets["Risk of bias"] = _rob_rows(p, user)
@@ -1411,8 +1419,14 @@ def export(pid: int, what: str, fmt: str = "csv", consensus_only: bool = False, 
             sheets["Meta-analysis"] = api2.ma_rows_export(pid, user)
         if mods["grade"] != "off":
             sheets["GRADE SoF"] = api2.grade_rows(pid, user)
+        if mods.get("qual", "off") != "off" and db.row("SELECT 1 FROM qual_codes WHERE project_id=?", (pid,)):
+            from . import qual
+            sheets.update(qual.export_sheets(pid, user))
         sheets["Reporting checklist"] = reporting_rows()
         return _xlsx_response(sheets, f"{safe}_review")
+    if what == "qual":
+        from . import qual
+        return _xlsx_response(qual.export_sheets(pid, user), f"{safe}_qualitative_synthesis")
     if what not in builders:
         raise HTTPException(404, "Unknown export")
     rows = builders[what]()
@@ -1429,5 +1443,7 @@ def index():
 
 # extra routers (methods, synthesis, search, desktop) are defined in separate modules
 from .api2 import router as _router2  # noqa: E402
+from .qual import router as _router_qual  # noqa: E402
 
 app.include_router(_router2)
+app.include_router(_router_qual)

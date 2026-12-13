@@ -209,6 +209,37 @@ CREATE TABLE IF NOT EXISTS ai_extractions (
     model TEXT DEFAULT '',
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE IF NOT EXISTS qual_codes (
+    id INTEGER PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    parent_id INTEGER REFERENCES qual_codes(id) ON DELETE SET NULL,
+    name TEXT NOT NULL,
+    description TEXT DEFAULT '',
+    position INTEGER DEFAULT 0,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS qual_excerpts (
+    id INTEGER PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    ref_id INTEGER NOT NULL REFERENCES refs(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    kind TEXT DEFAULT 'participant',   -- participant | author (quotation or the authors' interpretation)
+    location TEXT DEFAULT '',          -- page, section or line
+    memo TEXT DEFAULT '',
+    created_by INTEGER,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS qual_excerpt_codes (
+    excerpt_id INTEGER NOT NULL REFERENCES qual_excerpts(id) ON DELETE CASCADE,
+    code_id INTEGER NOT NULL REFERENCES qual_codes(id) ON DELETE CASCADE,
+    PRIMARY KEY (excerpt_id, code_id)
+);
+CREATE TABLE IF NOT EXISTS qual_findings (
+    id INTEGER PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    data TEXT NOT NULL DEFAULT '{}',   -- statement, explanation, code_ids, cerqual components, overall
+    position INTEGER DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS extractions (
     id INTEGER PRIMARY KEY,
     ref_id INTEGER NOT NULL REFERENCES refs(id) ON DELETE CASCADE,

@@ -3,7 +3,8 @@
 Each review type fixes:
   * the question framework (PICO or PCC) shown in the protocol,
   * the reporting guideline whose checklist and flow-diagram wording are used,
-  * which workflow modules apply (critical appraisal, GRADE, meta-analysis, evidence map),
+  * which workflow modules apply (critical appraisal, GRADE, meta-analysis, evidence map,
+    qualitative synthesis),
   * default critical-appraisal tools and extraction fields.
 """
 
@@ -25,6 +26,15 @@ FRAMEWORKS = {
             ("C", "Concept", "The core concept examined (interventions, phenomena, outcomes)"),
             ("Cx", "Context", "Setting, geography, culture, time"),
             ("S", "Types of evidence sources", "e.g. primary studies, reviews, grey literature, policy documents"),
+        ],
+    },
+    "PICo": {
+        "name": "PICo (qualitative)",
+        "fields": [
+            ("P", "Population", "Who? Participants and their characteristics"),
+            ("I", "Phenomenon of interest", "The experience, event, process or perception being explored"),
+            ("Co", "Context", "Setting, geography, culture, time"),
+            ("S", "Study designs", "e.g. qualitative studies; qualitative parts of mixed-methods studies"),
         ],
     },
     "CoCoPop": {
@@ -110,15 +120,40 @@ PRISMA_SCR = [
     ("22", "Funding", "Funding", "Sources of funding for the included sources of evidence and for the scoping review, and the role of funders."),
 ]
 
-CHECKLISTS = {"PRISMA 2020": PRISMA_2020, "PRISMA-ScR": PRISMA_SCR}
+# ---------------------------------------------------------------- ENTREQ (Tong et al., BMC Med Res Methodol 2012)
+ENTREQ = [
+    ("1", "Introduction", "Aim", "State the research question the synthesis addresses."),
+    ("2", "Introduction", "Synthesis methodology", "Identify the synthesis methodology or theoretical framework (e.g. thematic synthesis, meta-ethnography, framework synthesis, meta-aggregation) and the rationale for choosing it."),
+    ("3", "Methods", "Approach to searching", "Say whether the search was pre-planned and comprehensive, or iterative until theoretical saturation."),
+    ("4", "Methods", "Inclusion criteria", "Specify the inclusion and exclusion criteria (e.g. population, language, years, publication and study type)."),
+    ("5", "Methods", "Data sources", "Describe the information sources (databases, grey literature, websites, experts, reference lists), when they were searched and why."),
+    ("6", "Methods", "Electronic search strategy", "Describe the search, e.g. population, topic and experience terms, qualitative filters and limits."),
+    ("7", "Methods", "Study screening methods", "Describe how studies were screened (title, abstract, full text) and by how many independent reviewers."),
+    ("8", "Results", "Study characteristics", "Present the characteristics of included studies (year, country, population, participants, data collection, methodology, analysis, research questions)."),
+    ("9", "Results", "Study selection results", "Give the numbers screened and reasons for exclusion, e.g. in a flow diagram."),
+    ("10", "Appraisal", "Rationale for appraisal", "Describe the rationale and approach for appraising included studies or findings (conduct, reporting, content and usefulness)."),
+    ("11", "Appraisal", "Appraisal items", "State the tools, frameworks and criteria used (e.g. CASP, JBI QARI, COREQ) and the domains assessed."),
+    ("12", "Appraisal", "Appraisal process", "Say whether appraisal was done independently by more than one reviewer and whether consensus was needed."),
+    ("13", "Appraisal", "Appraisal results", "Present the appraisal results and say which studies, if any, were weighted or excluded because of it, and why."),
+    ("14", "Synthesis", "Data extraction", "Say which sections of the primary studies were analysed and how data were extracted."),
+    ("15", "Synthesis", "Software", "State the software used, if any."),
+    ("16", "Synthesis", "Number of reviewers", "Identify who was involved in coding and analysis."),
+    ("17", "Synthesis", "Coding", "Describe the coding process (e.g. line-by-line coding to identify concepts)."),
+    ("18", "Synthesis", "Study comparison", "Describe how comparisons were made within and across studies."),
+    ("19", "Synthesis", "Derivation of themes", "Explain whether themes or constructs were derived inductively or deductively."),
+    ("20", "Synthesis", "Quotations", "Give quotations to illustrate themes, and say whether each is a participant quotation or the authors' interpretation."),
+    ("21", "Synthesis", "Synthesis output", "Present results that go beyond a summary of the studies (e.g. new interpretation, conceptual model, analytical framework)."),
+]
 
-# Modules: rob (critical appraisal), grade, meta (meta-analysis), map (evidence map)
+CHECKLISTS = {"PRISMA 2020": PRISMA_2020, "PRISMA-ScR": PRISMA_SCR, "ENTREQ": ENTREQ}
+
+# Modules: rob (critical appraisal), grade, meta (meta-analysis), map (evidence map), qual (qualitative synthesis)
 REVIEW_TYPES = {
     "systematic_review": {
         "name": "Systematic review",
         "framework": "PICO",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "required", "grade": "required", "meta": "optional", "map": "optional"},
+        "modules": {"rob": "required", "grade": "required", "meta": "optional", "map": "optional", "qual": "optional"},
         "rob_tools": ["rob2", "robins_i", "nos_cohort", "quadas2", "casp_qual"],
         "unit": "studies",
         "reviewers": 2,
@@ -135,7 +170,7 @@ REVIEW_TYPES = {
         "name": "Systematic review with meta-analysis",
         "framework": "PICO",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "required", "grade": "required", "meta": "required", "map": "optional"},
+        "modules": {"rob": "required", "grade": "required", "meta": "required", "map": "optional", "qual": "off"},
         "rob_tools": ["rob2", "robins_i", "nos_cohort", "quadas2"],
         "unit": "studies",
         "reviewers": 2,
@@ -151,7 +186,7 @@ REVIEW_TYPES = {
         "name": "Systematic review of prevalence (with meta-analysis)",
         "framework": "CoCoPop",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "required", "grade": "optional", "meta": "required", "map": "optional"},
+        "modules": {"rob": "required", "grade": "optional", "meta": "required", "map": "optional", "qual": "off"},
         "rob_tools": ["nos_cohort"],
         "unit": "studies",
         "reviewers": 2,
@@ -166,7 +201,7 @@ REVIEW_TYPES = {
         "name": "Scoping review",
         "framework": "PCC",
         "reporting": "PRISMA-ScR",
-        "modules": {"rob": "optional", "grade": "off", "meta": "off", "map": "required"},
+        "modules": {"rob": "optional", "grade": "off", "meta": "off", "map": "required", "qual": "optional"},
         "rob_tools": ["casp_qual", "nos_cohort"],
         "unit": "sources of evidence",
         "reviewers": 2,
@@ -183,7 +218,7 @@ REVIEW_TYPES = {
         "name": "Rapid review",
         "framework": "PICO",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "required", "grade": "optional", "meta": "optional", "map": "optional"},
+        "modules": {"rob": "required", "grade": "optional", "meta": "optional", "map": "optional", "qual": "optional"},
         "rob_tools": ["rob2", "robins_i", "nos_cohort"],
         "unit": "studies",
         "reviewers": 1,
@@ -197,7 +232,7 @@ REVIEW_TYPES = {
         "name": "Umbrella review (review of reviews)",
         "framework": "PICO",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "required", "grade": "optional", "meta": "optional", "map": "optional"},
+        "modules": {"rob": "required", "grade": "optional", "meta": "optional", "map": "optional", "qual": "optional"},
         "rob_tools": [],
         "unit": "reviews",
         "reviewers": 2,
@@ -207,11 +242,28 @@ REVIEW_TYPES = {
             "Report with PRISMA 2020 (consider the PRIOR statement for overviews of reviews).",
         ],
     },
+    "qualitative_review": {
+        "name": "Qualitative evidence synthesis",
+        "framework": "PICo",
+        "reporting": "ENTREQ",
+        "modules": {"rob": "required", "grade": "off", "meta": "off", "map": "optional", "qual": "required"},
+        "rob_tools": ["casp_qual"],
+        "unit": "studies",
+        "reviewers": 2,
+        "guidance": [
+            "Choose and name the synthesis method before you start: thematic synthesis (Thomas & Harden), framework synthesis, meta-ethnography or meta-aggregation (JBI).",
+            "Use the PICo framework (Population, phenomenon of Interest, Context) and search with qualitative filters.",
+            "Appraise each study's methodological limitations, for example with the CASP qualitative checklist.",
+            "Code the findings of each study (participant quotations and authors' interpretations), group codes into descriptive themes, then develop analytical themes.",
+            "Assess confidence in each review finding with GRADE-CERQual: methodological limitations, coherence, adequacy of data and relevance.",
+            "Report with ENTREQ (and eMERGe for meta-ethnography), with a PRISMA flow diagram and a Summary of Qualitative Findings table.",
+        ],
+    },
     "other": {
         "name": "Other evidence synthesis (narrative, mixed-methods, qualitative)",
         "framework": "PICO",
         "reporting": "PRISMA 2020",
-        "modules": {"rob": "optional", "grade": "optional", "meta": "optional", "map": "optional"},
+        "modules": {"rob": "optional", "grade": "optional", "meta": "optional", "map": "optional", "qual": "optional"},
         "rob_tools": ["casp_qual", "rob2", "robins_i", "nos_cohort"],
         "unit": "studies",
         "reviewers": 2,
@@ -230,6 +282,8 @@ EXCLUSION_REASONS = {
              "Full text not retrievable", "Not in English", "Duplicate publication"],
     "PCC": ["Wrong population", "Wrong concept", "Wrong context", "Wrong type of source",
             "Full text not retrievable", "Not in English", "Duplicate publication"],
+    "PICo": ["Wrong population", "Wrong phenomenon of interest", "Wrong context", "Not qualitative research (no qualitative data or analysis)",
+             "Full text not retrievable", "Not in English", "Duplicate publication"],
     "CoCoPop": ["Wrong condition", "Wrong context or setting", "Wrong population",
                 "Prevalence or incidence not reported (or not extractable)", "Wrong study design (e.g. case series, non-random sample)",
                 "Full text not retrievable", "Not in English", "Duplicate publication"],
@@ -275,6 +329,14 @@ EXTRACTION_TEMPLATES = {
         ("Study design", "text", [], ""), ("Population", "longtext", [], ""), ("Concept", "text", [], "Separate several with ;"),
         ("Context / setting", "text", [], "Separate several with ;"), ("Outcomes / findings reported", "text", [], "Separate several with ;"),
         ("Key findings relevant to the review question", "longtext", [], ""), ("Research gaps noted by authors", "longtext", [], ""),
+    ],
+    "qualitative_review": [
+        ("Country", "text", [], "Separate several with ;"), ("Setting", "text", [], ""),
+        ("Aim of the study", "longtext", [], ""),
+        ("Methodology", "select", ["Phenomenology", "Grounded theory", "Ethnography", "Descriptive / generic qualitative", "Case study", "Narrative", "Mixed methods (qualitative part)", "Other"], ""),
+        ("Data collection", "text", [], "e.g. interviews; focus groups; observation"), ("Analysis approach", "text", [], "e.g. thematic analysis"),
+        ("Participants (N)", "number", [], ""), ("Participant characteristics", "longtext", [], ""),
+        ("Themes reported by the authors", "longtext", [], ""), ("Funding source", "text", [], ""),
     ],
     "prevalence_review": [
         ("Country", "text", [], ""), ("WHO region", "select", ["African", "Americas", "South-East Asian", "European", "Eastern Mediterranean", "Western Pacific", "Multiple / global"], ""),
