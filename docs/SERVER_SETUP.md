@@ -122,6 +122,7 @@ Edit `/etc/dquest/dquest.env` (for example `sudo nano /etc/dquest/dquest.env`), 
 | `DQUEST_SESSION_DAYS=30` | Sign-ins expire after this many days. |
 | `DQUEST_MAX_UPLOAD_MB=100` | Largest file a user can upload. |
 | `DQUEST_PUBLIC_URL=https://...` | The site's address, set by the setup script. Links in emails are built from it. |
+| `DQUEST_HASH_CONCURRENCY=4` | How many sign-ins are checked at the same moment. Each check uses 64 MB of memory for about a tenth of a second, so 4 is right for a 2 GB server. Others wait their turn. |
 | `DQUEST_SMTP_HOST=...` and the other `DQUEST_SMTP_*` / `DQUEST_MAIL_FROM` settings | Turn on password reset by email (next section). |
 
 Wrap any value that contains spaces, `<`, `>`, `$`, `&` or quotes in quotes: `"..."` for text such as `DQUEST_MAIL_FROM`, and `'...'` for passwords and keys.

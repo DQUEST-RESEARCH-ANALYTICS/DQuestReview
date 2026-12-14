@@ -145,7 +145,7 @@ $SITE {
     header {
         Strict-Transport-Security "max-age=31536000"
         X-Content-Type-Options nosniff
-        X-Frame-Options DENY
+        X-Frame-Options SAMEORIGIN
         Referrer-Policy same-origin
         Permissions-Policy "camera=(), microphone=(), geolocation=()"
         -Server

@@ -5,6 +5,7 @@ from PyInstaller.utils.hooks import collect_submodules
 
 ROOT = Path(SPECPATH).parent
 hidden = (collect_submodules("uvicorn") + collect_submodules("dquest")
+          + collect_submodules("argon2") + collect_submodules("_argon2_cffi_bindings") + ["_cffi_backend"]
           + ["sklearn.utils._typedefs", "sklearn.utils._heap", "sklearn.utils._sorting", "sklearn.utils._vector_sentinel",
              "sklearn.neighbors._partition_nodes", "scipy.special.cython_special", "multipart", "python_multipart"])
 

@@ -8,11 +8,14 @@ import re
 import random
 import secrets
 import shutil
+import threading
 import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional
 
+from argon2 import PasswordHasher
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -23,6 +26,31 @@ from . import ai, db, dedup, limits, methods, parsers, rob
 STATIC = Path(__file__).resolve().parent / "static"
 app = FastAPI(title="DQuestReview")
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
+
+# Content-Security-Policy for the app's pages: the browser runs only DQuestReview's own script files (no inline
+# or injected scripts, no eval), talks only to this site, and lets only this site show it or its PDFs in a frame.
+# Inline style attributes are allowed because the screens use them. Images may be data:/blob: URLs (the PRISMA
+# PNG export). The API documentation pages (/docs, /redoc) load their own scripts from a CDN, so they are left out.
+CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+       "font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; "
+       "form-action 'self'; frame-ancestors 'self'")
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",           # PDFs open in a frame on our own pages, nowhere else
+    "Referrer-Policy": "same-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    for k, v in SECURITY_HEADERS.items():
+        response.headers.setdefault(k, v)
+    if response.headers.get("content-type", "").startswith("text/html") \
+            and not request.url.path.startswith(("/docs", "/redoc")):
+        response.headers["Content-Security-Policy"] = CSP
+    return response
 
 LIGHT_COLS = ("id, project_id, import_id, title, abstract, authors, year, journal, volume, issue, pages, doi, pmid, "
               "url, keywords, duplicate_of, ta_final, ft_final, ft_final_reason, pdf_name, ml_score, llm_score, "
@@ -37,15 +65,41 @@ def pdf_dir() -> Path:
 
 
 # ======================================================================= auth
-def _hash_pw(pw: str, salt: Optional[str] = None) -> str:
-    salt = salt or secrets.token_hex(16)
-    h = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt.encode(), 200_000).hex()
-    return f"{salt}${h}"
+# Passwords are stored as Argon2id hashes (RFC 9106 settings: 64 MiB, 3 passes, 4 lanes; about 50 ms).
+# Accounts created before version 1.0 beta 6 have PBKDF2-SHA256 hashes ("salt$hex"); they still work and
+# are upgraded to Argon2id the next time the person signs in.
+_argon = PasswordHasher()
+_hash_slots = threading.BoundedSemaphore(int(os.environ.get("DQUEST_HASH_CONCURRENCY", "4") or 4))  # caps memory use
+
+
+def _pbkdf2(pw: str, salt: str) -> str:
+    return hashlib.pbkdf2_hmac("sha256", pw.encode(), salt.encode(), 200_000).hex()
+
+
+def _hash_pw(pw: str) -> str:
+    with _hash_slots:
+        return _argon.hash(pw)
 
 
 def _check_pw(pw: str, stored: str) -> bool:
-    salt, _ = stored.split("$", 1)
-    return secrets.compare_digest(_hash_pw(pw, salt), stored)
+    if not stored:
+        return False
+    if stored.startswith("$argon2"):
+        with _hash_slots:
+            try:
+                return _argon.verify(stored, pw)
+            except (VerifyMismatchError, VerificationError, InvalidHashError):
+                return False
+    salt, _, h = stored.partition("$")            # older PBKDF2 hash
+    return bool(h) and secrets.compare_digest(_pbkdf2(pw, salt), h)
+
+
+def _needs_rehash(stored: str) -> bool:
+    return not stored.startswith("$argon2") or _argon.check_needs_rehash(stored)
+
+
+# Checked when a username does not exist, so a missing account takes as long to refuse as a wrong password.
+_DUMMY_HASH = _argon.hash(secrets.token_urlsafe(16))
 
 
 def current_user(authorization: Optional[str] = Header(None), token: Optional[str] = Query(None)):
@@ -211,10 +265,14 @@ def login(c: Credentials, request: Request = None):
     uname, ip = c.username.strip().lower(), client_ip(request)
     limits.login_guard(ip, uname)
     u = db.row("SELECT * FROM users WHERE username=? AND COALESCE(deleted, 0)=0", (uname,))
+    if not u:
+        _check_pw(c.password, _DUMMY_HASH)
     if not u or not _check_pw(c.password, u["pw_hash"]):
         limits.login_failed(ip, uname)
         raise HTTPException(401, "Wrong username or password")
     limits.login_ok(ip, uname)
+    if _needs_rehash(u["pw_hash"]):            # upgrade older hashes now that we have the password
+        db.execute("UPDATE users SET pw_hash=? WHERE id=? AND pw_hash=?", (_hash_pw(c.password), u["id"], u["pw_hash"]))
     tok = secrets.token_urlsafe(32)
     db.execute("INSERT INTO sessions(token, user_id) VALUES (?,?)", (tok, u["id"]))
     return {"token": tok, "user": {"id": u["id"], "username": u["username"], "display_name": u["display_name"],

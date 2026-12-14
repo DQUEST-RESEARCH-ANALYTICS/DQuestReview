@@ -95,8 +95,19 @@ jobs:
           $p = Start-Process dist\DQuestReview\DQuestReview.exe -ArgumentList "--no-browser" -PassThru
           $ok = $false
           for ($i = 0; $i -lt 60; $i++) { Start-Sleep 2; try { $r = Invoke-RestMethod http://127.0.0.1:8799/api/desktop; if ($r.desktop) { $ok = $true; break } } catch {} }
+          if ($ok) {
+            # sign-up and sign-in exercise the bundled Argon2 password hashing; the page must carry its security header
+            $body = @{ username = "smoke"; password = "smoke-test-pw" } | ConvertTo-Json
+            try {
+              Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8799/api/register -ContentType "application/json" -Body $body | Out-Null
+              $login = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8799/api/login -ContentType "application/json" -Body $body
+              if (-not $login.token) { $ok = $false; Write-Host "sign-in failed" }
+              $page = Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8799/
+              if (-not $page.Headers["Content-Security-Policy"]) { $ok = $false; Write-Host "no Content-Security-Policy header" }
+            } catch { $ok = $false; Write-Host "account check failed: $_" }
+          }
           Stop-Process -Id $p.Id -Force
-          if (-not $ok) { throw "DQuestReview did not start" }
+          if (-not $ok) { throw "DQuestReview did not start, or sign-in or the security header failed" }
       - name: Zip portable build
         shell: pwsh
         run: Compress-Archive -Path dist\DQuestReview\* -DestinationPath dist\DQuestReview-${{ steps.v.outputs.version }}-windows-portable.zip

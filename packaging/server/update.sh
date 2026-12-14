@@ -9,6 +9,10 @@ echo "==> Backing up the database first"
 dquest-admin backup || echo "(backup skipped: run setup.sh once first)"
 echo "==> Downloading the latest version"
 git pull --ff-only
+# Servers set up before 1.0 beta 6 sent "X-Frame-Options DENY", which also blocks the app's own PDF viewer
+if grep -q "written by packaging/server/setup.sh" /etc/caddy/Caddyfile 2>/dev/null && grep -q "X-Frame-Options DENY" /etc/caddy/Caddyfile; then
+  sed -i 's/X-Frame-Options DENY/X-Frame-Options SAMEORIGIN/' /etc/caddy/Caddyfile && systemctl reload caddy && echo "==> Web server: PDFs can now open inside the app"
+fi
 echo "==> Updating Python packages"
 .venv/bin/pip install -q -r requirements.txt
 .venv/bin/python -m compileall -q dquest >/dev/null || true

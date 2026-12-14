@@ -84,6 +84,7 @@ Do all of these **before** opening sign-up. Step-by-step instructions are in [SE
 - **Practise a restore** every three months with `packaging/server/restore.sh`.
 - **Snapshots:** in hPanel → VPS → Snapshots & Backups, keep the weekly backups on and take a snapshot before every update.
 - **Password reset by email:** set up email sending ([SERVER_SETUP.md, "Email for password resets"](SERVER_SETUP.md#email-for-password-resets)) so people can reset forgotten passwords themselves.
+- **Passwords and browser protection (built in, nothing to set up):** passwords are stored as Argon2id hashes, the current standard; accounts made with older versions are upgraded automatically the next time each person signs in. Every page carries a Content-Security-Policy that only lets the browser run DQuestReview's own scripts, plus headers that stop other sites from framing the app. Servers set up before beta.6 had a Caddy setting that blocked the PDF viewer; `update.sh` fixes it automatically.
 - **Data processing agreements:** accept Hostinger's in your account, and those of your backup storage provider (for example Backblaze) and email provider (for example Brevo). Name both providers in the privacy policy.
 - **Updates:** apply new versions with the update script, which backs up first:
 

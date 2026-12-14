@@ -89,3 +89,14 @@ def test_backup_copy_is_private_and_self_contained(client, tmp_path):
     con = sqlite3.connect(copy)
     assert con.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
     assert con.execute("SELECT username FROM users").fetchone()[0] == "ann"
+
+
+def test_security_headers(client):
+    page = client.get("/")
+    csp = page.headers["content-security-policy"]
+    assert "script-src 'self';" in csp and "unsafe-eval" not in csp and "frame-ancestors 'self'" in csp
+    assert page.headers["x-frame-options"] == "SAMEORIGIN"       # not DENY: PDFs open in frames on our own pages
+    api = client.get("/api/registration")
+    assert api.headers["x-content-type-options"] == "nosniff" and "content-security-policy" not in api.headers
+    assert "content-security-policy" not in client.get("/docs").headers   # API docs load scripts from a CDN
+    assert client.get("/static/app.js").headers["referrer-policy"] == "same-origin"
