@@ -113,6 +113,8 @@ sudo bash /opt/dquest/packaging/server/setup.sh review.yourdomain.com
 The script installs everything, sets up automatic HTTPS (Caddy), a system service, nightly backups and invite-only sign-up, and asks for the administrator account.
 Step-by-step guide, including moving desktop reviews to the server: [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md).
 
+On a server, people can add an email address (confirmed by link) to reset a forgotten password themselves, are told when their password or email changes, and can delete their own account. Email sending is set up in [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md#email-for-password-resets).
+
 Running a **public hosted version** (for example `review.yourdomain.com` for anyone to sign up, with nothing to install): see [docs/HOSTED_SERVICE.md](docs/HOSTED_SERVICE.md) for sign-up consent, upload and storage quotas, login rate limits, session expiry, self-service account deletion and the legal checklist.
 
 **No server?** For short test sessions, the desktop app's home page has **Share online for testing**. It opens a free Cloudflare quick tunnel to your computer, with invite-only sign-up while it is on. Requests through the tunnel are never treated as the local user. Instructions for beta testers: [docs/TESTER_GUIDE.md](docs/TESTER_GUIDE.md).
@@ -129,6 +131,7 @@ Running a **public hosted version** (for example `review.yourdomain.com` for any
 | `DQUEST_MAX_UPLOAD_MB`, `DQUEST_REVIEW_QUOTA_MB`, `DQUEST_MAX_REVIEWS` | Upload size, PDF storage per review and reviews per user (hosted use) |
 | `DQUEST_SESSION_DAYS`, `DQUEST_LOGIN_LIMIT`, `DQUEST_SIGNUP_LIMIT` | Sign-in expiry and rate limits (hosted use) |
 | `DQUEST_TERMS_URL`, `DQUEST_PRIVACY_URL` | When set, sign-up requires agreeing to these pages |
+| `DQUEST_PUBLIC_URL`, `DQUEST_SMTP_HOST`, `DQUEST_SMTP_PORT`, `DQUEST_SMTP_USER`, `DQUEST_SMTP_PASSWORD`, `DQUEST_SMTP_TLS`, `DQUEST_MAIL_FROM` | Email for password resets (server; see docs/SERVER_SETUP.md) |
 | `DQUEST_BACKUP_REMOTE`, `DQUEST_BACKUP_PING_URL`, `DQUEST_BACKUP_KEEP_DAYS` | Encrypted off-server backups with rclone, and a backup alert URL (server; see docs/SERVER_SETUP.md) |
 | `DQUEST_HEALTH_MIN_FREE_PCT`, `DQUEST_HEALTH_BACKUP_HOURS` | When `/api/health` reports "degraded" for uptime monitors |
 

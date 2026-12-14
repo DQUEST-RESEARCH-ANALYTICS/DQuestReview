@@ -83,7 +83,8 @@ Do all of these **before** opening sign-up. Step-by-step instructions are in [SE
 - **Backup alerts:** add a healthchecks.io check so you are emailed if a backup fails or does not run.
 - **Practise a restore** every three months with `packaging/server/restore.sh`.
 - **Snapshots:** in hPanel → VPS → Snapshots & Backups, keep the weekly backups on and take a snapshot before every update.
-- **Data processing agreements:** accept Hostinger's in your account, and Backblaze's (or your storage provider's) data processing addendum. Name the backup provider in the privacy policy.
+- **Password reset by email:** set up email sending ([SERVER_SETUP.md, "Email for password resets"](SERVER_SETUP.md#email-for-password-resets)) so people can reset forgotten passwords themselves.
+- **Data processing agreements:** accept Hostinger's in your account, and those of your backup storage provider (for example Backblaze) and email provider (for example Brevo). Name both providers in the privacy policy.
 - **Updates:** apply new versions with the update script, which backs up first:
 
 ```bash
@@ -127,7 +128,9 @@ journalctl -t dquest-backup -n 30
 - **Delete their account**: click their name in the top bar → *Delete my account*. Reviews nobody else uses are deleted with their PDFs. In shared reviews their decisions stay, shown as "Former team member".
 - Export everything at any time from the **Export** tab.
 
-Forgotten passwords are reset by the administrator for now:
+- **Reset a forgotten password** with *Forgot your password?* on the sign-in page, once they have added and confirmed an email address under *Your account*. Set up email sending first: [SERVER_SETUP.md, "Email for password resets"](SERVER_SETUP.md#email-for-password-resets).
+
+For someone without a confirmed email, the administrator resets the password:
 
 ```bash
 sudo dquest-admin set-password USERNAME

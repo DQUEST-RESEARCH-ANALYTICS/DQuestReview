@@ -9,6 +9,8 @@ Settings (environment variables, e.g. in /etc/dquest/dquest.env):
   DQUEST_LOGIN_LIMIT       failed sign-ins allowed per address and username in 15 minutes (default 10)
   DQUEST_SIGNUP_LIMIT      accounts one address may create per hour (default 20, so a class on one
                            network can still sign up together)
+  DQUEST_MAIL_LIMIT        password-reset and confirmation emails one address may ask for per hour
+                           (default 10; each account also gets at most 3 an hour)
   DQUEST_TERMS_URL, DQUEST_PRIVACY_URL
                            links shown at sign-up; when set, new users must agree to them
 """
@@ -89,6 +91,7 @@ class _Window:
 
 _logins = _Window()
 _signups = _Window()
+_mails = _Window()
 LOGIN_WINDOW = 15 * 60
 
 
@@ -108,6 +111,13 @@ def login_ok(ip: str, username: str):
     _logins.clear((ip, username))
 
 
+def login_clear_user(username: str):
+    """After a password reset, earlier failed attempts on that account no longer count."""
+    with _logins.lock:
+        for key in [k for k in _logins.hits if k[1] == username]:
+            _logins.hits.pop(key, None)
+
+
 def signup_guard(ip: str):
     if _signups.count(ip, 3600) >= _int("DQUEST_SIGNUP_LIMIT", 20):
         raise HTTPException(429, "Too many new accounts from this address. Try again later.")
@@ -117,8 +127,24 @@ def signup_done(ip: str):
     _signups.add(ip)
 
 
+def mail_guard(ip: str):
+    """Requests from one address for password-reset or confirmation emails."""
+    if _mails.count(("ip", ip), 3600) >= _int("DQUEST_MAIL_LIMIT", 10):
+        raise HTTPException(429, "Too many requests from this address. Try again in an hour.")
+    _mails.add(("ip", ip))
+
+
+def mail_quota(kind: str, user_id: int, per_hour: int = 3) -> bool:
+    """True (and counted) if this account may be sent another email of this kind this hour."""
+    key = (kind, user_id)
+    if _mails.count(key, 3600) >= per_hour:
+        return False
+    _mails.add(key)
+    return True
+
+
 def reset():
     """For tests."""
-    for w in (_logins, _signups):
+    for w in (_logins, _signups, _mails):
         with w.lock:
             w.hits.clear()

@@ -33,6 +33,17 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- single-use links sent by email (password reset, email confirmation); only a hash of the token is kept
+CREATE TABLE IF NOT EXISTS email_tokens (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    email TEXT,
+    expires_at TEXT NOT NULL,
+    used_at TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
@@ -276,7 +287,8 @@ def get_conn() -> sqlite3.Connection:
 MIGRATIONS = {
     "projects": [("review_type", "TEXT DEFAULT 'systematic_review'"), ("framework", "TEXT DEFAULT '{}'"),
                  ("stop_sample", "TEXT"), ("registration", "TEXT DEFAULT ''")],
-    "users": [("is_admin", "INTEGER DEFAULT 0"), ("deleted", "INTEGER DEFAULT 0"), ("agreed_at", "TEXT")],
+    "users": [("is_admin", "INTEGER DEFAULT 0"), ("deleted", "INTEGER DEFAULT 0"), ("agreed_at", "TEXT"),
+              ("email", "TEXT"), ("email_verified_at", "TEXT")],
     "imports": [("search_query", "TEXT DEFAULT ''"), ("search_date", "TEXT DEFAULT ''"), ("decisions_from", "TEXT DEFAULT ''")],
     "refs": [("import_note", "TEXT DEFAULT ''")],
 }

@@ -99,6 +99,10 @@ async function route() {
       if (r.ok) { const d = await r.json(); S.token = d.token; S.user = d.user; localStorage.setItem("dq_token", S.token); localStorage.setItem("dq_user", JSON.stringify(S.user)); return route(); }
     } catch {}
   }
+  if (["forgot", "reset", "verify"].includes(parts[0])) {   // links from emails work signed in or not
+    S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "";
+    return viewRecovery(parts[0], parts[1] || "");
+  }
   if (!S.token) { $("#tabs").classList.add("hidden"); $("#crumb").textContent = ""; return viewAuth(); }
   if (!S.ai) S.ai = await api("GET", "/api/ai/status").catch(() => ({ llm_available: false }));
   if (parts[0] === "account") {
@@ -138,12 +142,14 @@ async function viewAuth() {
       <label>Username</label><input name="username" autocomplete="username" required>
       <label>Password</label><input name="password" type="password" autocomplete="current-password" required>
       <div id="dn" class="hidden"><label>Display name</label><input name="display_name">
+        ${reg0.password_reset ? `<label>Email <span class="hint">optional; used only to reset a forgotten password. We send a link to confirm it.</span></label><input name="email" type="email" autocomplete="email">` : ""}
         ${mode === "invite" ? `<label>Invite code <span class="hint">from the administrator of this site</span></label><input name="invite" value="${esc(inviteFromLink)}">` : ""}
         ${legal ? `<label class="small" style="font-weight:400;display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" name="agree" value="1" style="width:auto;margin-top:3px">
           <span>I agree to the ${[reg0.terms_url && `<a href="${esc(reg0.terms_url)}" target="_blank" rel="noopener">terms of use</a>`, reg0.privacy_url && `<a href="${esc(reg0.privacy_url)}" target="_blank" rel="noopener">privacy policy</a>`].filter(Boolean).join(" and ")}.</span></label>` : ""}
       </div>
       <div class="row" style="margin-top:14px"><button class="primary" id="go">Sign in</button>
       ${mode === "closed" ? "" : `<a href="#" id="sw" class="small">Create an account</a>`}</div>
+      ${reg0.password_reset ? `<p class="small" id="fp" style="margin:10px 0 0"><a href="#/forgot">Forgot your password?</a></p>` : ""}
       ${mode === "closed" ? `<p class="muted small">New accounts are switched off on this site. Ask the administrator.</p>`
         : mode === "invite" ? `<p class="muted small">New accounts need an invite code from the administrator.</p>` : ""}
     </form>${legal ? `<p class="muted small" style="text-align:center;margin:14px 0 0">${reg0.privacy_url ? `<a href="${esc(reg0.privacy_url)}" target="_blank" rel="noopener">Privacy</a>` : ""}${reg0.terms_url && reg0.privacy_url ? " · " : ""}${reg0.terms_url ? `<a href="${esc(reg0.terms_url)}" target="_blank" rel="noopener">Terms</a>` : ""}</p>` : ""}</div>`;
@@ -155,21 +161,83 @@ async function viewAuth() {
     $("#go").textContent = reg ? "Create account" : "Sign in";
     $("#sw").textContent = reg ? "I already have an account" : "Create an account";
     $("[name=password]").autocomplete = reg ? "new-password" : "current-password";
+    if ($("#fp")) $("#fp").classList.toggle("hidden", reg);
   };
   if ($("#sw")) $("#sw").onclick = (e) => { e.preventDefault(); setReg(!reg); };
   if (inviteFromLink && $("#sw")) setReg(true);
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
     const fd = Object.fromEntries(new FormData(e.target));
-    if (!reg) { delete fd.invite; delete fd.display_name; delete fd.agree; }
+    if (!reg) { delete fd.invite; delete fd.display_name; delete fd.agree; delete fd.email; }
     else fd.agree = !!fd.agree;
     if (reg && legal && !fd.agree) { toast("Please agree to the terms of use and privacy policy"); return; }
     const res = await api("POST", reg ? "/api/register" : "/api/login", fd);
     S.token = res.token; S.user = res.user;
     localStorage.setItem("dq_token", S.token); localStorage.setItem("dq_user", JSON.stringify(S.user));
+    if (reg && fd.email) toast("Account created. Check your email to confirm your address.", 6000);
     location.hash = "#/";
     route();
   };
+  const note = sessionStorage.getItem("dq_note");
+  if (note) { sessionStorage.removeItem("dq_note"); $("#f").insertAdjacentHTML("beforebegin", `<div class="ai-box small" style="margin-bottom:12px">${esc(note)}</div>`); }
+}
+
+/* ------------------------------------------------------------ forgotten password and email confirmation */
+async function viewRecovery(kind, token) {
+  // keep the single-use token out of the address bar and browser history once it has been read
+  if (token) history.replaceState(null, "", `#/${kind}`);
+  const store = (v) => { try { v ? sessionStorage.setItem("dq_rt", `${kind}:${v}`) : sessionStorage.removeItem("dq_rt"); } catch {} };
+  if (!token) { try { const s = sessionStorage.getItem("dq_rt") || ""; if (s.startsWith(kind + ":")) token = s.slice(kind.length + 1); } catch {} }
+  store(token);
+  const shell = (title, body) => { app.innerHTML = `<div class="panel auth"><img class="auth-logo" src="/static/dquest-icon.svg" alt=""><h2>${title}</h2>${body}</div>`; };
+  const back = `<p class="small" style="margin-top:14px"><a href="#/login" id="tologin">Back to sign in</a></p>`;
+  const bindBack = () => { const b = $("#tologin"); if (b) b.onclick = (e) => { e.preventDefault(); store(""); location.hash = S.token ? "#/" : "#/login"; }; };
+
+  if (kind === "forgot") {
+    shell("Reset your password", `<form id="ff"><p class="small">Enter your username or the email address on your account. If the address has been confirmed, we will email you a link to choose a new password.</p>
+      <label>Username or email</label><input name="login" autocomplete="username" required>
+      <div class="row" style="margin-top:14px"><button class="primary">Email me a link</button></div></form>
+      <p class="muted small" style="margin-top:12px">No confirmed email on your account? Ask the administrator of this site to reset your password.</p>${back}`);
+    bindBack();
+    $("#ff").onsubmit = async (e) => {
+      e.preventDefault();
+      const r = await api("POST", "/api/password/forgot", { login: e.target.login.value });
+      shell("Check your email", `<p class="small">${esc(r.message)}</p>${back}`); bindBack();
+    };
+    return;
+  }
+  if (kind === "reset") {
+    let who;
+    try { who = await api("POST", "/api/password/reset/check", { token }); }
+    catch (err) { shell("This link cannot be used", `<p class="small">${esc(err.message)}</p><p><a href="#/forgot">Ask for a new link</a></p>${back}`); bindBack(); return; }
+    shell("Choose a new password", `<form id="rf"><p class="small">For the account <b>${esc(who.username)}</b>. You will be signed out on all devices.</p>
+      <input name="username" value="${esc(who.username)}" autocomplete="username" hidden>
+      <label>New password <span class="hint">at least 6 characters</span></label><input name="password" type="password" autocomplete="new-password" required minlength="6">
+      <label>Repeat the new password</label><input name="again" type="password" autocomplete="new-password" required>
+      <div class="row" style="margin-top:14px"><button class="primary">Save new password</button></div></form>${back}`);
+    bindBack();
+    $("#rf").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = e.target;
+      if (f.password.value !== f.again.value) { toast("The two passwords do not match"); return; }
+      await api("POST", "/api/password/reset", { token, password: f.password.value });
+      store("");
+      S.token = ""; S.user = null; localStorage.removeItem("dq_token"); localStorage.removeItem("dq_user");
+      sessionStorage.setItem("dq_note", "Your password has been changed. Sign in with the new password.");
+      location.hash = "#/login";
+    };
+    return;
+  }
+  if (kind === "verify") {
+    try {
+      const r = await api("POST", "/api/email/verify", { token });
+      store("");
+      shell("Email address confirmed", `<p class="small"><b>${esc(r.email)}</b> can now be used to reset the password of the account <b>${esc(r.username)}</b>.</p>
+        <p><a href="#/" class="btn">Continue</a></p>`);
+    } catch (err) {
+      shell("This link cannot be used", `<p class="small">${esc(err.message)}</p>${back}`); bindBack();
+    }
+  }
 }
 
 /* ------------------------------------------------------------ share online for testing (desktop) */

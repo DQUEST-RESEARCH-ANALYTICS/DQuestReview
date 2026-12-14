@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel
 from scipy import stats
@@ -516,17 +516,29 @@ class MeIn(BaseModel):
     display_name: Optional[str] = None
     contact_email: Optional[str] = None
     password: Optional[str] = None
+    current_password: Optional[str] = None
     openalex_key: Optional[str] = None
+
+
+def _password_free(user) -> bool:
+    """The desktop app's own account signs in automatically and has no password the person knows."""
+    return _is_desktop() and user["username"] == "owner"
 
 
 @router.get("/api/me/settings")
 def my_settings(user=Depends(cu)):
+    from . import recovery
+    full = db.row("SELECT email, email_verified_at FROM users WHERE id=?", (user["id"],))
     return {"display_name": user["display_name"], "username": user["username"], "contact_email": _email(user),
-            "openalex_key_set": bool(_oa_key(user))}
+            "openalex_key_set": bool(_oa_key(user)), "password_reset": recovery.enabled(),
+            "email": full["email"] if full["email_verified_at"] else "",
+            "pending_email": recovery.pending_email(user["id"]) if recovery.enabled() else "",
+            "needs_current_password": not _password_free(user)}
 
 
 @router.put("/api/me/settings")
-def save_my_settings(body: MeIn, user=Depends(cu)):
+def save_my_settings(body: MeIn, bg: BackgroundTasks, user=Depends(cu),
+                     authorization: Optional[str] = Header(None)):
     if body.display_name is not None and body.display_name.strip():
         db.execute("UPDATE users SET display_name=? WHERE id=?", (body.display_name.strip(), user["id"]))
     if body.contact_email is not None:
@@ -539,7 +551,16 @@ def save_my_settings(body: MeIn, user=Depends(cu)):
     if body.password:
         if len(body.password) < 6:
             raise HTTPException(400, "Password must be at least 6 characters")
+        if not _password_free(user):
+            full = db.row("SELECT pw_hash FROM users WHERE id=?", (user["id"],))
+            if not M._check_pw(body.current_password or "", full["pw_hash"]):
+                raise HTTPException(403, "Enter your current password to set a new one.")
         db.execute("UPDATE users SET pw_hash=? WHERE id=?", (M._hash_pw(body.password), user["id"]))
+        # sign out everywhere else: a stolen sign-in stops working once the password is changed
+        this = authorization[7:] if authorization and authorization.lower().startswith("bearer ") else ""
+        db.execute("DELETE FROM sessions WHERE user_id=? AND token<>?", (user["id"], this))
+        from . import recovery
+        recovery.notify_password_changed(bg, user["id"])
     return {"ok": True}
 
 
@@ -603,11 +624,13 @@ def delete_me(body: DeleteMeIn, user=Depends(cu)):
         M.purge_project(p["id"])
     db.execute("DELETE FROM members WHERE user_id=?", (uid,))
     db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM email_tokens WHERE user_id=?", (uid,))
     db.execute("DELETE FROM app_settings WHERE key LIKE ?", (f"user:{uid}:%",))
     db.execute("UPDATE invites SET note='' WHERE used_by=?", (uid,))
     # Screening votes, appraisals and extractions stay in shared reviews (they are part of the review's
     # record), attributed to an anonymous "Former team member". Nothing that identifies the person remains.
-    db.execute("UPDATE users SET username=?, display_name='Former team member', pw_hash=?, is_admin=0, deleted=1 "
+    db.execute("UPDATE users SET username=?, display_name='Former team member', pw_hash=?, is_admin=0, deleted=1, "
+               "email=NULL, email_verified_at=NULL "
                "WHERE id=?", (f"deleted-{uid}", M._hash_pw(secrets.token_urlsafe(32)), uid))
     return {"ok": True, "deleted_reviews": len(plan["delete"]), "left_reviews": len(plan["leave"])}
 

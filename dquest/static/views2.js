@@ -483,15 +483,43 @@ function accountPanel(me, desk) {
       <label>Display name</label><input name="display_name" value="${esc(me.display_name)}">
       <label>Contact email for literature databases <span class="hint">optional; sent only to PubMed, OpenAlex and Unpaywall as their "polite use" contact, and enables Unpaywall PDF lookups</span></label><input name="contact_email" value="${esc(me.contact_email)}" placeholder="you@university.edu">
       <label>OpenAlex API key <span class="hint">optional and free; needed only to import more than 10,000 OpenAlex records ${me.openalex_key_set ? "· a key is saved" : ""}</span></label><input name="openalex_key" type="password" placeholder="${me.openalex_key_set ? "•••••• (leave blank to keep)" : ""}">
-      <label>New password <span class="hint">${desk.desktop && me.username === "owner" ? "set one to sign in from other computers when sharing on the network (username: owner)" : "leave blank to keep"}</span></label><input name="password" type="password" autocomplete="new-password">
+      <label>New password <span class="hint">${desk.desktop && me.username === "owner" ? "set one to sign in from other computers when sharing on the network (username: owner)" : "leave blank to keep; you stay signed in here and are signed out everywhere else"}</span></label><input name="password" type="password" autocomplete="new-password">
+      ${me.needs_current_password ? `<div id="curpw" class="hidden"><label>Current password <span class="hint">needed to set a new one</span></label><input name="current_password" type="password" autocomplete="current-password"></div>` : ""}
       <div class="row" style="margin-top:12px"><button class="primary">Save account</button>
-      ${desk.desktop && me.username === "owner" ? "" : `<a href="#/account" class="small" style="margin-left:auto">Delete my account…</a>`}</div></form></div>`;
+      ${desk.desktop && me.username === "owner" ? "" : `<a href="#/account" class="small" style="margin-left:auto">Delete my account…</a>`}</div></form>
+    ${me.password_reset ? recoveryEmailHTML(me) : ""}</div>`;
+}
+function recoveryEmailHTML(me) {
+  const status = me.email
+    ? `<p class="small">Confirmed: <b>${esc(me.email)}</b>${me.pending_email ? "" : " ✓"}</p>` : `<p class="small muted">No confirmed address yet. Without one, only the site administrator can reset your password.</p>`;
+  const pending = me.pending_email
+    ? `<div class="ai-box small">Waiting for confirmation: <b>${esc(me.pending_email)}</b>. Open the link we emailed to it (check the spam folder). <a href="#" id="resend">Send the link again</a></div>` : "";
+  return `<form id="emf" style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><h3 style="margin:0 0 6px">Email for password reset</h3>
+    ${status}${pending}
+    <label>${me.email || me.pending_email ? "Change to" : "Email address"} <span class="hint">used only to reset a forgotten password and to tell you about changes to your sign-in. Leave empty and save to remove it.</span></label>
+    <input name="email" type="email" autocomplete="email" value="${esc(me.pending_email || me.email)}">
+    <label>Your password <span class="hint">to confirm it is you</span></label><input name="password" type="password" autocomplete="current-password" required>
+    <div class="row" style="margin-top:12px"><button>Save email</button></div></form>`;
 }
 function bindAccountPanel() {
+  const pw = $("#mef [name=password]");
+  if ($("#curpw")) pw.oninput = () => $("#curpw").classList.toggle("hidden", !pw.value);
+  if ($("#emf")) $("#emf").onsubmit = async (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const r = await api("POST", "/api/me/email", { email: f.email.value, password: f.password.value });
+    toast(r.pending_email ? `We sent a confirmation link to ${r.pending_email}` : r.email ? "No change" : "Email address removed", 6000);
+    route();
+  };
+  if ($("#resend")) $("#resend").onclick = async (e) => {
+    e.preventDefault();
+    await api("POST", "/api/me/email/resend");
+    toast("Confirmation link sent again");
+  };
   $("#mef").onsubmit = async (e) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.target));
-    if (!f.password) delete f.password;
+    if (!f.password) { delete f.password; delete f.current_password; }
     if (!f.openalex_key) delete f.openalex_key;
     await api("PUT", "/api/me/settings", f);
     S.user.display_name = f.display_name; localStorage.setItem("dq_user", JSON.stringify(S.user));
@@ -510,7 +538,7 @@ async function viewAccount() {
       <p class="small">This permanently deletes your account. It cannot be undone.</p>
       ${plan.delete.length ? `<p class="small"><b>Deleted with your account</b> (nobody else is a member):</p>${list(plan.delete)}` : ""}
       ${plan.leave.length ? `<p class="small"><b>You will leave</b> these shared reviews. Your screening decisions, appraisals and extractions stay in them, shown as "Former team member", so your teammates' work is not changed:</p>${list(plan.leave)}` : ""}
-      <p class="small">Your name, username, password, contact email and saved keys are removed. Export anything you want to keep first.</p>
+      <p class="small">Your name, username, password, email addresses and saved keys are removed. Export anything you want to keep first.</p>
       <form id="delme"><label>Your password</label><input name="password" type="password" autocomplete="current-password" required>
         <label>Type your username <b>${esc(me.username)}</b> to confirm</label><input name="confirm" autocomplete="off" required>
         <div class="row" style="margin-top:12px"><button class="danger">Delete my account permanently</button></div></form>`}

@@ -102,8 +102,9 @@ Do this **before** your team starts working on the server, because it replaces t
 |---|---|
 | Update to the latest version (backs up first) | `sudo bash /opt/dquest/packaging/server/update.sh` |
 | Create an invite code without the website | `sudo dquest-admin invite Jane` |
-| Reset a forgotten password | `sudo dquest-admin set-password USERNAME` |
-| List accounts | `sudo dquest-admin users` |
+| Reset a forgotten password (for someone without a confirmed email) | `sudo dquest-admin set-password USERNAME` |
+| List accounts (with confirmed emails) | `sudo dquest-admin users` |
+| Check that the server can send email | `sudo dquest-admin test-email you@example.com` |
 | Give someone admin rights | `sudo dquest-admin make-admin USERNAME` |
 | Back up the database now | `sudo dquest-admin backup` |
 | See whether the app is running | `systemctl status dquest` |
@@ -120,8 +121,47 @@ Edit `/etc/dquest/dquest.env` (for example `sudo nano /etc/dquest/dquest.env`), 
 | `DQUEST_MODEL=...` | The Claude model to use. |
 | `DQUEST_SESSION_DAYS=30` | Sign-ins expire after this many days. |
 | `DQUEST_MAX_UPLOAD_MB=100` | Largest file a user can upload. |
+| `DQUEST_PUBLIC_URL=https://...` | The site's address, set by the setup script. Links in emails are built from it. |
+| `DQUEST_SMTP_HOST=...` and the other `DQUEST_SMTP_*` / `DQUEST_MAIL_FROM` settings | Turn on password reset by email (next section). |
+
+Wrap any value that contains spaces, `<`, `>`, `$`, `&` or quotes in quotes: `"..."` for text such as `DQUEST_MAIL_FROM`, and `'...'` for passwords and keys.
 
 Opening the site to the public (anyone can sign up)? Read [HOSTED_SERVICE.md](HOSTED_SERVICE.md) first: it covers terms and privacy links, storage quotas, rate limits and the legal checklist.
+
+## Email for password resets
+
+With email set up, people can add an email address to their account (it is used only after they confirm it through a link) and reset a forgotten password themselves with **Forgot your password?** on the sign-in page. The reset link works once and expires after 30 minutes. People are also emailed when their password or email address changes. Without email settings, these options are hidden and the administrator resets passwords with `dquest-admin set-password`.
+
+DQuestReview sends email through any email service that offers SMTP. These steps use **Brevo** (free for up to 300 emails a day); Postmark, Amazon SES, Mailjet and Zoho Mail work the same way.
+
+1. Create a Brevo account at brevo.com.
+2. Under **Senders, domains & dedicated IPs → Domains**, add your domain and add the DNS records Brevo shows (DKIM, and a DMARC record if you have none) at your domain registrar. This stops the emails landing in spam. Wait until Brevo shows the domain as authenticated.
+3. Under **SMTP & API → SMTP**, note the **SMTP server**, **port** and **login**, and click **Generate a new SMTP key**. Copy the key.
+4. Add these lines to `/etc/dquest/dquest.env` (`sudo nano /etc/dquest/dquest.env`), with your own values:
+
+```
+DQUEST_SMTP_HOST=smtp-relay.brevo.com
+DQUEST_SMTP_PORT=587
+DQUEST_SMTP_USER=your-brevo-login@smtp-brevo.com
+DQUEST_SMTP_PASSWORD='your-smtp-key'
+DQUEST_MAIL_FROM="DQuestReview <no-reply@yourdomain.com>"
+```
+
+Check that `DQUEST_PUBLIC_URL` is your site's address, for example `https://review.yourdomain.com`.
+
+5. Restart the app and send yourself a test email:
+
+```bash
+sudo systemctl restart dquest
+```
+
+```bash
+sudo dquest-admin test-email you@example.com
+```
+
+6. On the site, open **Your account** (click your name), add your email under **Email for password reset**, and confirm it from the email you receive.
+
+Problems sending are written to the app's log (`journalctl -u dquest -n 50`); the person asking for a reset is never told, so the site does not reveal which accounts exist. Requests are limited to 10 an hour from one network address (`DQUEST_MAIL_LIMIT`) and 3 reset emails an hour for one account.
 
 ## Backups
 

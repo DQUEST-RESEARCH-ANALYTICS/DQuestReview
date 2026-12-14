@@ -312,8 +312,12 @@ You can also add highlight terms while screening by selecting text. See [12.6](#
 1. **Display name**: how your name appears to teammates.
 2. **Contact email for literature databases** (optional): sent only to PubMed, OpenAlex and Unpaywall as their "polite use" contact. Saving it also lets DQuestReview find more open-access PDFs through Unpaywall.
 3. **OpenAlex API key** (optional, free): needed only to import more than 10,000 OpenAlex records in one search.
-4. **New password**: leave it blank to keep the current one. On the desktop, set a password for the `owner` account only if you want to sign in from another computer while sharing on your network.
+4. **New password**: leave it blank to keep the current one. On a server you must also enter your **Current password**; you stay signed in on this device and are signed out everywhere else. On the desktop, set a password for the `owner` account only if you want to sign in from another computer while sharing on your network.
 5. Click **Save account**.
+
+**Email for password reset** (online version only, when the site has email set up). Add an email address, enter your password and click **Save email**. We send a link to confirm the address; it is used only after you open that link (look in the spam folder too, or click **Send the link again**). The address is used only to reset a forgotten password and to tell you when your password or email changes. To change it, enter the new address: the old one keeps working until the new one is confirmed. To remove it, empty the box and save.
+
+**Forgot your password?** On the sign-in page, click **Forgot your password?**, enter your username or email address and click **Email me a link**. Open the link within 30 minutes and choose a new password; you are then signed out on all devices. If you have no confirmed email on your account, ask the site administrator to reset your password.
 
 **Deleting your account.** Click your name at the top right (or **Delete my account…** in this panel) to open the account page.
 

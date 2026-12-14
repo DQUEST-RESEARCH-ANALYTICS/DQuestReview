@@ -57,6 +57,8 @@ say "3/7 Installing DQuestReview's Python packages (a few minutes the first time
 "$APP_DIR/.venv/bin/python" -m compileall -q "$APP_DIR/dquest" >/dev/null || true
 
 say "4/7 Writing settings and the system service"
+PUBLIC_URL="http://$(hostname -I | awk '{print $1}')"
+[ -n "$DOMAIN" ] && PUBLIC_URL="https://$DOMAIN"
 mkdir -p "$ENV_DIR"
 if [ ! -f "$ENV_FILE" ]; then
   cat > "$ENV_FILE" <<EOF
@@ -68,6 +70,14 @@ DQUEST_REGISTRATION=invite
 DQUEST_SESSION_DAYS=30
 # Largest file accepted for an import or a PDF, in MB
 DQUEST_MAX_UPLOAD_MB=100
+# The site's address: links in password-reset emails are built from it
+DQUEST_PUBLIC_URL=$PUBLIC_URL
+# Email for password resets (see docs/SERVER_SETUP.md, "Email for password resets"):
+# DQUEST_SMTP_HOST=smtp-relay.brevo.com
+# DQUEST_SMTP_PORT=587
+# DQUEST_SMTP_USER=
+# DQUEST_SMTP_PASSWORD='put-the-key-here-in-single-quotes'
+# DQUEST_MAIL_FROM="DQuestReview <no-reply@yourdomain.com>"
 # For a public service, also consider (see docs/HOSTED_SERVICE.md):
 # DQUEST_PRIVACY_URL=https://yourdomain.com/privacy.html
 # DQUEST_TERMS_URL=https://yourdomain.com/terms.html
@@ -86,6 +96,7 @@ else
   echo "Keeping your existing $ENV_FILE"
   grep -q '^DQUEST_REGISTRATION=' "$ENV_FILE" || echo 'DQUEST_REGISTRATION=invite' >> "$ENV_FILE"
   grep -q '^DQUEST_SESSION_DAYS=' "$ENV_FILE" || echo 'DQUEST_SESSION_DAYS=30' >> "$ENV_FILE"
+  grep -q '^DQUEST_PUBLIC_URL=' "$ENV_FILE" || echo "DQUEST_PUBLIC_URL=$PUBLIC_URL" >> "$ENV_FILE"
 fi
 chown root:"$SVC_USER" "$ENV_FILE"
 chmod 640 "$ENV_FILE"
@@ -165,6 +176,7 @@ EOF
 chmod 644 /etc/cron.d/dquest
 [ -f "$ENV_DIR/rclone.conf" ] || install -m 600 /dev/null "$ENV_DIR/rclone.conf"
 chmod 600 "$ENV_DIR/rclone.conf"
+grep -q '^DQUEST_SMTP_HOST=' "$ENV_FILE" || warn "Password reset by email is off until you add email settings: see docs/SERVER_SETUP.md, \"Email for password resets\"."
 grep -q '^DQUEST_BACKUP_REMOTE=' "$ENV_FILE" || warn "Backups stay on this server until you set up an off-server copy: see docs/SERVER_SETUP.md, \"Backups\"."
 
 # helper so the admin tool runs as the service account with the right settings

@@ -5,6 +5,7 @@
     python -m dquest.admin set-password USERNAME     reset someone's password (signs them out everywhere)
     python -m dquest.admin invite [NOTE]             print a new invite code
     python -m dquest.admin users                     list accounts
+    python -m dquest.admin test-email ADDRESS        send a test email with the server's email settings
     python -m dquest.admin has-admin                 exit code 0 if an admin account exists
     python -m dquest.admin backup [FOLDER] [KEEP]    copy the database safely (default: DATA/backups, keep 14)
 
@@ -71,9 +72,25 @@ def main(argv=None):
         print(f"Invite code: {code}  (single use, valid {M.INVITE_DAYS} days)")
         print("The person opens the website, clicks 'Create an account' and enters this code.")
     elif cmd == "users":
-        for u in db.rows("SELECT id, username, display_name, created_at FROM users ORDER BY id"):
+        for u in db.rows("SELECT id, username, display_name, created_at, email, email_verified_at FROM users "
+                         "WHERE COALESCE(deleted, 0)=0 ORDER BY id"):
             flag = "  [admin]" if M.is_admin(u["id"]) else ""
-            print(f"{u['id']:>4}  {u['username']:<24} {u['display_name']:<28} {u['created_at']}{flag}")
+            mail = u["email"] if u["email_verified_at"] else "-"
+            print(f"{u['id']:>4}  {u['username']:<24} {u['display_name']:<28} {mail:<32} {u['created_at']}{flag}")
+    elif cmd == "test-email":
+        from . import recovery
+        if not rest:
+            sys.exit("Say where to send it: dquest-admin test-email you@example.com")
+        if not recovery.enabled():
+            sys.exit("Email is not set up: DQUEST_PUBLIC_URL and DQUEST_SMTP_HOST are needed in /etc/dquest/dquest.env "
+                     "(see docs/SERVER_SETUP.md, \"Email for password resets\").")
+        try:
+            recovery.send(rest[0], "DQuestReview test email",
+                          f"This test shows that {recovery.public_url()} can send email.\n"
+                          "Password-reset and confirmation emails will come from the same address.")
+        except Exception as e:
+            sys.exit(f"Sending failed: {e}")
+        print(f"Sent to {rest[0]} from {recovery.mail_from()}. Check the inbox and the spam folder.")
     elif cmd == "has-admin":
         return 0 if db.row("SELECT 1 FROM users WHERE is_admin=1") else 1
     elif cmd == "backup":

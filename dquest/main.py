@@ -13,7 +13,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -85,6 +85,7 @@ class Credentials(BaseModel):
     display_name: Optional[str] = None
     invite: Optional[str] = None
     agree: bool = False      # agreed to the site's terms of use and privacy policy (when it has them)
+    email: Optional[str] = None   # optional at sign-up, for password resets (confirmed by email first)
 
 
 # ---------------------------------------------------------------- sign-up control
@@ -140,7 +141,7 @@ def client_ip(request: Optional[Request]) -> str:
 
 @app.get("/api/registration")
 def registration_info():
-    return {"mode": registration_mode(), **limits.legal_links()}
+    return {"mode": registration_mode(), "password_reset": recovery.enabled(), **limits.legal_links()}
 
 
 @app.get("/api/health")
@@ -175,7 +176,7 @@ def health():
 
 
 @app.post("/api/register")
-def register(c: Credentials, request: Request):
+def register(c: Credentials, request: Request, bg: BackgroundTasks = None):
     mode = registration_mode()
     if mode == "closed":
         raise HTTPException(403, "New accounts are switched off on this server. Ask the administrator.")
@@ -183,6 +184,7 @@ def register(c: Credentials, request: Request):
     if (links["terms_url"] or links["privacy_url"]) and not c.agree:
         raise HTTPException(400, "Please agree to the terms of use and privacy policy to create an account.")
     limits.signup_guard(client_ip(request))
+    email = recovery.clean_email(c.email) if recovery.enabled() else ""
     code = (c.invite or "").strip()
     if mode == "invite":
         if not code:
@@ -199,6 +201,8 @@ def register(c: Credentials, request: Request):
         if cur.rowcount != 1:   # someone used the same code a moment earlier
             db.execute("DELETE FROM users WHERE id=?", (uid,))
             raise HTTPException(403, "This invite code has just been used.")
+    if email and bg is not None:
+        recovery.send_verification(bg, db.row("SELECT * FROM users WHERE id=?", (uid,)), email)
     return login(Credentials(username=c.username, password=c.password), request) | {"user_id": uid}
 
 
@@ -1500,6 +1504,8 @@ def index():
 # extra routers (methods, synthesis, search, desktop) are defined in separate modules
 from .api2 import router as _router2  # noqa: E402
 from .qual import router as _router_qual  # noqa: E402
+from . import recovery  # noqa: E402
 
 app.include_router(_router2)
 app.include_router(_router_qual)
+app.include_router(recovery.router)
