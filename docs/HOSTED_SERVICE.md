@@ -77,14 +77,13 @@ By default, people use the Claude features with their **own** Claude subscriptio
 
 ## 6. Protect the data
 
-- **Snapshots:** in hPanel → VPS → Snapshots & Backups, take a snapshot before every update and keep the weekly backups on. The nightly job backs up only the database; snapshots also cover the PDFs.
-- **Off-site copy:** once a month, copy everything to your computer:
+Do all of these **before** opening sign-up. Step-by-step instructions are in [SERVER_SETUP.md, "Backups"](SERVER_SETUP.md#backups).
 
-```bash
-scp -r root@YOUR_SERVER_IP:/srv/dquest ./dquest-server-backup
-```
-
-- **Hostinger data processing agreement:** accept it in your Hostinger account. The privacy policy says one is in place.
+- **Encrypted off-server backups:** set up the off-server copy (Backblaze B2 or similar). Every night the database and a mirror of the PDFs are encrypted on the server and uploaded, and kept 14 days, matching the privacy policy. Save the two encryption passwords and `/etc/dquest/rclone.conf` in your password manager.
+- **Backup alerts:** add a healthchecks.io check so you are emailed if a backup fails or does not run.
+- **Practise a restore** every three months with `packaging/server/restore.sh`.
+- **Snapshots:** in hPanel → VPS → Snapshots & Backups, keep the weekly backups on and take a snapshot before every update.
+- **Data processing agreements:** accept Hostinger's in your account, and Backblaze's (or your storage provider's) data processing addendum. Name the backup provider in the privacy policy.
 - **Updates:** apply new versions with the update script, which backs up first:
 
 ```bash
@@ -93,7 +92,7 @@ sudo bash /opt/dquest/packaging/server/update.sh
 
 ## 7. Watch that it stays up
 
-Add the address to a free uptime monitor (for example UptimeRobot) so you get an email if the site goes down.
+Add `https://YOUR-DOMAIN/api/health` to a free UptimeRobot **keyword** monitor that looks for `"status":"ok"` every 5 minutes (details in [SERVER_SETUP.md, "Uptime monitoring"](SERVER_SETUP.md#uptime-monitoring)). You are alerted if the site is down, the database fails, the disk is nearly full or backups have stopped.
 
 To check the server yourself:
 
@@ -103,6 +102,10 @@ systemctl status dquest caddy
 
 ```bash
 journalctl -u dquest -n 50
+```
+
+```bash
+journalctl -t dquest-backup -n 30
 ```
 
 ## 8. Legal checklist before opening sign-up

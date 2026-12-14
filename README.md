@@ -129,6 +129,8 @@ Running a **public hosted version** (for example `review.yourdomain.com` for any
 | `DQUEST_MAX_UPLOAD_MB`, `DQUEST_REVIEW_QUOTA_MB`, `DQUEST_MAX_REVIEWS` | Upload size, PDF storage per review and reviews per user (hosted use) |
 | `DQUEST_SESSION_DAYS`, `DQUEST_LOGIN_LIMIT`, `DQUEST_SIGNUP_LIMIT` | Sign-in expiry and rate limits (hosted use) |
 | `DQUEST_TERMS_URL`, `DQUEST_PRIVACY_URL` | When set, sign-up requires agreeing to these pages |
+| `DQUEST_BACKUP_REMOTE`, `DQUEST_BACKUP_PING_URL`, `DQUEST_BACKUP_KEEP_DAYS` | Encrypted off-server backups with rclone, and a backup alert URL (server; see docs/SERVER_SETUP.md) |
+| `DQUEST_HEALTH_MIN_FREE_PCT`, `DQUEST_HEALTH_BACKUP_HOURS` | When `/api/health` reports "degraded" for uptime monitors |
 
 Your contact email (Settings → Your account) is optional. It is sent only to PubMed, OpenAlex and Unpaywall, as their polite-use contact.
 

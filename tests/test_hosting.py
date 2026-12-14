@@ -55,3 +55,37 @@ def test_sessions_expire(client, monkeypatch):
     assert client.get("/api/me", headers=h).status_code == 200       # no expiry configured
     monkeypatch.setenv("DQUEST_SESSION_DAYS", "30")
     assert client.get("/api/me", headers=h).status_code == 401
+
+
+def test_health_check_for_uptime_monitors(client, tmp_path, monkeypatch):
+    import os
+    import time
+    from dquest import admin
+    r = client.get("/api/health")
+    assert r.status_code == 200 and r.json()["status"] == "ok" and r.json()["database"] == "ok"
+    assert "last_backup_hours" not in r.json()            # no backups folder yet (desktop)
+    assert admin.main(["backup", str(tmp_path / "backups"), "3"]) == 0
+    body = client.get("/api/health").json()
+    assert body["status"] == "ok" and body["last_backup_hours"] < 1
+    old = time.time() - 40 * 3600                          # newest backup 40 hours old
+    for f in (tmp_path / "backups").glob("dquest-*.db"):
+        os.utime(f, (old, old))
+    body = client.get("/api/health").json()
+    assert body["status"] == "degraded" and "backup overdue" in body["problems"]
+    monkeypatch.setenv("DQUEST_HEALTH_BACKUP_HOURS", "48")
+    monkeypatch.setenv("DQUEST_HEALTH_MIN_FREE_PCT", "100")   # any disk counts as nearly full
+    body = client.get("/api/health").json()
+    assert body["problems"] == ["disk nearly full"]
+    assert not any(k in str(body) for k in (str(tmp_path), "users", "alice"))   # nothing identifying
+
+
+def test_backup_copy_is_private_and_self_contained(client, tmp_path):
+    import sqlite3
+    from dquest import admin
+    client.post("/api/register", json={"username": "ann", "password": PW})
+    assert admin.main(["backup", str(tmp_path / "b"), "2"]) == 0
+    (copy,) = list((tmp_path / "b").glob("dquest-*.db"))
+    assert oct(copy.stat().st_mode & 0o777) == "0o600"
+    con = sqlite3.connect(copy)
+    assert con.execute("PRAGMA journal_mode").fetchone()[0] == "delete"
+    assert con.execute("SELECT username FROM users").fetchone()[0] == "ann"

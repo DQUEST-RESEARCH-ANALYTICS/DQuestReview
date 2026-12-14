@@ -85,8 +85,10 @@ def main(argv=None):
         out = sqlite3.connect(str(dest))
         with out:
             src.backup(out)
+        out.execute("PRAGMA journal_mode=DELETE")   # a single self-contained file, no -wal/-shm beside it
         out.close()
         src.close()
+        dest.chmod(0o600)
         old = sorted(folder.glob("dquest-*.db"))[:-keep] if keep > 0 else []
         for f in old:
             f.unlink()

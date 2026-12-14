@@ -125,13 +125,117 @@ Opening the site to the public (anyone can sign up)? Read [HOSTED_SERVICE.md](HO
 
 ## Backups
 
-- The nightly job copies the **database** to `/srv/dquest/backups`.
-- PDFs are in `/srv/dquest/pdfs`. Turn on your provider's VPS backups or snapshots (Hostinger: hPanel → VPS → Snapshots & Backups) to protect those and the server itself.
-- From time to time, copy everything to your own computer:
+Every night at 02:17 the server runs `packaging/server/backup.sh`, which:
+
+1. copies the **database** safely into `/srv/dquest/backups` and checks the copy is not corrupt (14 days kept);
+2. once you set up an **off-server copy** (below), sends an encrypted copy of the database and a mirror of the **PDFs** to cloud storage, so a lost or broken server does not lose your reviews;
+3. once you set up an **alert** (below), tells a monitoring service when a backup succeeds, so you are emailed if one fails or does not run.
+
+Run it by hand at any time, and see the last runs:
 
 ```bash
-scp -r root@YOUR_SERVER_IP:/srv/dquest ./dquest-server-backup
+sudo bash /opt/dquest/packaging/server/backup.sh
 ```
+
+```bash
+journalctl -t dquest-backup -n 30
+```
+
+Also keep your provider's snapshots on (Hostinger: hPanel → VPS → Snapshots & Backups), and take one before each update.
+
+### Set up the off-server copy (about 15 minutes, once)
+
+The copy is encrypted on the server before it is uploaded, so the storage company cannot read it. These steps use **Backblaze B2** (first 10 GB free, then a few US dollars per terabyte a month). Cloudflare R2, Amazon S3, Wasabi and others work the same way through rclone.
+
+1. Create a Backblaze account at backblaze.com and open **B2 Cloud Storage**.
+2. **Create a bucket**: a unique name such as `dquest-backups-yourcompany`, files **Private**. Under **Lifecycle settings** choose **Keep only the last version of the file**.
+3. Under **Application Keys**, **Add a New Application Key** with access to that bucket only, **Read and Write**. Copy the **keyID** and **applicationKey** (the key is shown only once).
+4. On the server, store the key and create the encrypted remote. The commands ask for the keys, so they never appear on screen or in your command history:
+
+```bash
+read -r -p "B2 keyID: " B2_ID; read -rs -p "B2 applicationKey: " B2_KEY; echo
+```
+
+```bash
+sudo rclone config create b2 b2 account "$B2_ID" key "$B2_KEY" hard_delete true --config /etc/dquest/rclone.conf
+```
+
+5. Create two long passwords for the encryption and **save both in your password manager now**. Without them the backups cannot be read, by you or anyone else:
+
+```bash
+P1=$(openssl rand -base64 24); P2=$(openssl rand -base64 24); echo "Password 1: $P1"; echo "Password 2: $P2"
+```
+
+```bash
+sudo rclone config create dquest-offsite crypt remote "b2:YOUR-BUCKET-NAME/dquest" password "$P1" password2 "$P2" --obscure --config /etc/dquest/rclone.conf
+```
+
+6. Tell DQuestReview to use it: add this line to `/etc/dquest/dquest.env` (`sudo nano /etc/dquest/dquest.env`):
+
+```
+DQUEST_BACKUP_REMOTE=dquest-offsite:
+```
+
+7. Test it, then look at what was uploaded (decrypted view):
+
+```bash
+sudo bash /opt/dquest/packaging/server/backup.sh
+```
+
+```bash
+sudo rclone ls dquest-offsite: --config /etc/dquest/rclone.conf
+```
+
+In the Backblaze website the same files show only scrambled names.
+
+What is kept off-server: compressed database copies for 14 days (`db/`), a mirror of the PDFs (`pdfs/current/`), and PDFs that were deleted or replaced on the server, in a folder per day, for 14 days (`pdfs/removed/`). Change the 14 days with `DQUEST_BACKUP_KEEP_DAYS`; keep it in line with your privacy policy.
+
+Also save a copy of `/etc/dquest/rclone.conf` and `/etc/dquest/dquest.env` in your password manager: you need them to reach the backups from a new server.
+
+### Set up backup alerts (5 minutes)
+
+1. Create a free account at healthchecks.io and **Add Check**: name it "DQuestReview backup", **Period 1 day**, **Grace 2 hours**. Alerts go to your email by default; you can add SMS, WhatsApp or Telegram.
+2. Copy the check's ping URL and add it to `/etc/dquest/dquest.env`:
+
+```
+DQUEST_BACKUP_PING_URL=https://hc-ping.com/your-check-id
+```
+
+3. Run the backup by hand once; the check turns green. From now on you are alerted if a backup fails, or if none arrives within a day.
+
+### Restore
+
+Show what is available, here and off-server:
+
+```bash
+sudo bash /opt/dquest/packaging/server/restore.sh list
+```
+
+Put a database backup back (the app stops for a moment; the current database is kept beside it as `dquest.db.before-restore-<time>`):
+
+```bash
+sudo bash /opt/dquest/packaging/server/restore.sh db dquest-20261214-0217.db.gz
+```
+
+Bring the PDFs back from the off-server mirror (adds missing files, never deletes):
+
+```bash
+sudo bash /opt/dquest/packaging/server/restore.sh pdfs
+```
+
+**Rebuilding on a new server:** run the setup script as in Steps 1–5, copy your saved `rclone.conf` to `/etc/dquest/rclone.conf` (`sudo chmod 600` it) and add your `DQUEST_BACKUP_*` lines to `/etc/dquest/dquest.env`, then run `restore.sh list`, `restore.sh db <newest>` and `restore.sh pdfs`.
+
+**Practise a restore every three months** on a spare VPS or a snapshot, so you know it works before you need it.
+
+### Uptime monitoring
+
+The address `https://YOUR-DOMAIN/api/health` reports whether the site is working. It answers `"status":"ok"` when all is well, `"status":"degraded"` when the disk is over 90% full or the newest backup is more than 36 hours old, and an error when the database cannot be read. It shows no names, paths or counts.
+
+1. Create a free account at uptimerobot.com and **Add New Monitor**.
+2. Monitor type **Keyword**, URL `https://YOUR-DOMAIN/api/health`, keyword `"status":"ok"`, alert when the keyword **does not exist**, every 5 minutes.
+3. Choose who is alerted (email, plus the mobile app or SMS if you like).
+
+You are then alerted if the site is down, the database fails, the disk fills up or backups stop. Change the thresholds with `DQUEST_HEALTH_MIN_FREE_PCT` (default 10) and `DQUEST_HEALTH_BACKUP_HOURS` (default 36).
 
 ## Troubleshooting
 

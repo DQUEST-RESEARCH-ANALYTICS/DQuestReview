@@ -11,7 +11,8 @@
 #   3. installs the Python packages into /opt/dquest/.venv
 #   4. writes /etc/dquest/dquest.env (sign-up is invite-only) and a systemd service
 #   5. points Caddy at the app for your domain, opens ports 80/443 if the ufw firewall is on
-#   6. adds a nightly database backup (14 kept in /srv/dquest/backups)
+#   6. adds a nightly backup (14 days kept in /srv/dquest/backups; off-server copy and alerts once set up,
+#      see docs/SERVER_SETUP.md)
 #   7. asks you to create the administrator account the first time
 set -euo pipefail
 
@@ -41,7 +42,7 @@ fi
 say "1/7 Installing system packages"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq python3 python3-venv python3-pip git caddy sqlite3 >/dev/null
+apt-get install -y -qq python3 python3-venv python3-pip git caddy sqlite3 rclone curl >/dev/null
 
 say "2/7 Creating the service account and data folder"
 id -u "$SVC_USER" >/dev/null 2>&1 || useradd --system --home "$DATA_DIR" --shell /usr/sbin/nologin "$SVC_USER"
@@ -72,6 +73,10 @@ DQUEST_MAX_UPLOAD_MB=100
 # DQUEST_TERMS_URL=https://yourdomain.com/terms.html
 # DQUEST_REVIEW_QUOTA_MB=500
 # DQUEST_MAX_REVIEWS=10
+# Off-server backups and alerts (see docs/SERVER_SETUP.md, "Backups"):
+# DQUEST_BACKUP_REMOTE=dquest-offsite:
+# DQUEST_BACKUP_PING_URL=https://hc-ping.com/your-check-id
+# DQUEST_BACKUP_KEEP_DAYS=14
 # Optional: Claude features for all users, billed to this key
 # ANTHROPIC_API_KEY=
 # DQUEST_MODEL=claude-opus-5-5
@@ -151,12 +156,16 @@ MaxRetentionSec=30day
 EOF
 systemctl restart systemd-journald 2>/dev/null || true
 
-say "6/7 Scheduling a nightly database backup"
+say "6/7 Scheduling the nightly backup"
 cat > /etc/cron.d/dquest <<EOF
-# Nightly DQuestReview database backup at 02:17 (keeps 14 in $DATA_DIR/backups)
-17 2 * * * $SVC_USER set -a; . $ENV_FILE; cd $APP_DIR && .venv/bin/python -m dquest.admin backup >/dev/null 2>&1
+# Nightly DQuestReview backup at 02:17: database copy in $DATA_DIR/backups, plus the off-server copy
+# and alert ping when DQUEST_BACKUP_REMOTE / DQUEST_BACKUP_PING_URL are set. Log: journalctl -t dquest-backup
+17 2 * * * root bash $APP_DIR/packaging/server/backup.sh 2>&1 | logger -t dquest-backup
 EOF
 chmod 644 /etc/cron.d/dquest
+[ -f "$ENV_DIR/rclone.conf" ] || install -m 600 /dev/null "$ENV_DIR/rclone.conf"
+chmod 600 "$ENV_DIR/rclone.conf"
+grep -q '^DQUEST_BACKUP_REMOTE=' "$ENV_FILE" || warn "Backups stay on this server until you set up an off-server copy: see docs/SERVER_SETUP.md, \"Backups\"."
 
 # helper so the admin tool runs as the service account with the right settings
 cat > /usr/local/bin/dquest-admin <<EOF
@@ -190,7 +199,8 @@ say "Done. DQuestReview is at $URL"
 cat <<EOF
 - Sign in with the admin account. On the home page, use "Invite people" to create invite links.
 - Settings file: $ENV_FILE  (then: sudo systemctl restart dquest)
-- Data: $DATA_DIR   Backups: $DATA_DIR/backups
+- Data: $DATA_DIR   Backups: $DATA_DIR/backups (restore: sudo bash $APP_DIR/packaging/server/restore.sh list)
+- Health check for an uptime monitor: ${DOMAIN:+https://$DOMAIN}/api/health
 - Update to the latest version:  sudo bash $APP_DIR/packaging/server/update.sh
 - Admin tool:  sudo dquest-admin help
 EOF

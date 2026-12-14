@@ -7,12 +7,14 @@ import os
 import re
 import random
 import secrets
+import shutil
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, Request, UploadFile
-from fastapi.responses import FileResponse, HTMLResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -139,6 +141,37 @@ def client_ip(request: Optional[Request]) -> str:
 @app.get("/api/registration")
 def registration_info():
     return {"mode": registration_mode(), **limits.legal_links()}
+
+
+@app.get("/api/health")
+def health():
+    """For uptime monitors. HTTP 503 when the database cannot be read; "status" is "degraded"
+    (still HTTP 200) when the disk is nearly full or the newest backup is too old, so a keyword
+    monitor that looks for "status":"ok" also catches those. Reports no names, paths or counts."""
+    out, problems = {"status": "ok"}, []
+    try:
+        db.row("SELECT 1 AS ok")
+        out["database"] = "ok"
+    except Exception:
+        out.update(status="down", database="error")
+        return JSONResponse(out, status_code=503)
+    data_dir = db.db_path().parent
+    try:
+        du = shutil.disk_usage(data_dir)
+        out["disk_free_pct"] = round(100 * du.free / du.total, 1)
+        if out["disk_free_pct"] < float(os.environ.get("DQUEST_HEALTH_MIN_FREE_PCT", "10")):
+            problems.append("disk nearly full")
+    except OSError:
+        pass
+    backups = sorted((data_dir / "backups").glob("dquest-*.db"), key=lambda p: p.stat().st_mtime)
+    if backups:
+        age = (time.time() - backups[-1].stat().st_mtime) / 3600
+        out["last_backup_hours"] = round(age, 1)
+        if age > float(os.environ.get("DQUEST_HEALTH_BACKUP_HOURS", "36")):
+            problems.append("backup overdue")
+    if problems:
+        out.update(status="degraded", problems=problems)
+    return out
 
 
 @app.post("/api/register")
