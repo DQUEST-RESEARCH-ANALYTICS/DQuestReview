@@ -31,15 +31,18 @@ async function api(method, path, body, isForm = false) {
     else { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
   }
   const r = await fetch(path, opts);
-  if (r.status === 401 && path !== "/api/login") { logout(true); throw new Error("Signed out"); }
+  if (r.status === 401 && path !== "/api/login") { logout(true); throw Object.assign(new Error("Signed out"), { shown: true }); }
   const data = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
   if (!r.ok) {
     const msg = (data && data.detail) ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : r.statusText;
     toast(msg, 4500);
-    throw new Error(msg);
+    throw Object.assign(new Error(msg), { shown: true });
   }
   return data;
 }
+// A request that failed has already been explained to the person in a message, so it is not also
+// reported as an unexpected error. Anything else (a real bug) still reaches the console.
+window.addEventListener("unhandledrejection", (e) => { if (e.reason?.shown) e.preventDefault(); });
 const P = (path) => `/api/projects/${S.project.id}${path}`;
 const dl = (path) => `${P(path)}${path.includes("?") ? "&" : "?"}token=${encodeURIComponent(S.token)}`;
 

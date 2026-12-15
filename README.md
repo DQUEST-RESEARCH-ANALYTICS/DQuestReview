@@ -148,6 +148,16 @@ DQUEST_LIVE=1 python -m pytest -q   # + live PubMed and OpenAlex searches and OA
 DQUEST_LIVE=1 DQUEST_LIVE_PDF=1 python -m pytest -q   # + downloading and attaching OA PDFs (needs open internet)
 ```
 
+**Browser tests** (`tests/e2e`) start a real DQuestReview server and use it in Chromium the way a reviewer does: importing a search, merging duplicates, screening with the keyboard, uploading and viewing a PDF, the PRISMA diagram and its downloads, the exports, every screen of every review type, sign-up with consent, email confirmation, password reset by email, two reviewers resolving a conflict, account deletion, and checking that the Content-Security-Policy blocks injected scripts. A test fails on any JavaScript error, blocked content or failed request, and saves a screenshot in `test-results/`. They are skipped unless Playwright is installed:
+
+```bash
+pip install -r tests/e2e/requirements.txt
+python -m playwright install chromium
+python -m pytest -q tests/e2e
+```
+
+GitHub Actions runs them on every push and pull request; the Windows installer is built only when they pass.
+
 ## Methods references
 
 - Page MJ et al. PRISMA 2020 statement. *BMJ* 2021;372:n71.

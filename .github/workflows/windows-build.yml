@@ -24,6 +24,26 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m pytest -q
 
+  browser:
+    # Drives the real app in Chromium: import, duplicates, screening, PDFs, PRISMA, exports, every
+    # screen of every review type, accounts, email links, teams and the Content-Security-Policy.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r tests/e2e/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m pytest -q tests/e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-test-screenshots
+          path: test-results/
+          if-no-files-found: ignore
+
   live-sources:
     # Calls the real PubMed, OpenAlex and publisher sites. Kept as its own job so an outage at an
     # external service is reported clearly without blocking the Windows build.
@@ -42,7 +62,7 @@ jobs:
         run: python -m pytest -q -rs -k "live" tests/test_methods.py
 
   windows:
-    needs: test
+    needs: [test, browser]
     runs-on: windows-latest
     env:
       HAS_CERT: ${{ secrets.WINDOWS_CERT_PFX != '' }}
