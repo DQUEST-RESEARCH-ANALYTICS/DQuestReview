@@ -37,7 +37,7 @@ version_info = VSVersionInfo(
         StringStruct("FileDescription", "DQuestReview - evidence synthesis and systematic review software"),
         StringStruct("FileVersion", VERSION),
         StringStruct("InternalName", "DQuestReview"),
-        StringStruct("LegalCopyright", "Copyright (c) 2026 Data Quest Consults Ltd. All rights reserved."),
+        StringStruct("LegalCopyright", "Copyright (c) 2026 Data Quest Consults Ltd. Licensed under AGPL-3.0-or-later."),
         StringStruct("OriginalFilename", "DQuestReview.exe"),
         StringStruct("ProductName", "DQuestReview"),
         StringStruct("ProductVersion", VERSION),

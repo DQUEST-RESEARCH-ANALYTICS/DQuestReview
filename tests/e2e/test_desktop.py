@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """The desktop app, used the way a reviewer uses it: one person, signed in automatically."""
 import io
 import re

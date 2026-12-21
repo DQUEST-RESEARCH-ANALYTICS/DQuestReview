@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Settings for a public, hosted server: consent at sign-up, attempt limits, quotas, session expiry."""
 import io
 

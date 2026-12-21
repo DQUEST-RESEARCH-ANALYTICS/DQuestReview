@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later
+   Copyright (C) 2026 Data Quest Consults Ltd */
 :root {
   --bg: #f3f6fa; --panel: #ffffff; --ink: #0c1937; --muted: #5d6880; --line: #dfe4ec;
   --accent: #0874a6; --accent-ink: #fff; --inc: #1f8a4c; --inc-bg: #e3f4ea; --exc: #c23b3b; --exc-bg: #fbe6e6;

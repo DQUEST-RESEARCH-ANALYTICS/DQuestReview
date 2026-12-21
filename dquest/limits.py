@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Limits for a public, hosted DQuestReview. Every limit is off unless its setting is given, so the
 desktop app and private servers behave as before.
 

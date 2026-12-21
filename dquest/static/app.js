@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Data Quest Consults Ltd
 /* DQuestReview front end — plain JS, no build step. */
 "use strict";
 

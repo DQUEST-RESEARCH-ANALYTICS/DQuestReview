@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Share the desktop app online for testing through a Cloudflare quick tunnel.
 
 A quick tunnel gives this computer a temporary public https://….trycloudflare.com address, with

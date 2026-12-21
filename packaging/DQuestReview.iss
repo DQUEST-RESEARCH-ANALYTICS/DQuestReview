@@ -14,13 +14,13 @@ AppVersion={#AppVersion}
 AppPublisher=Data Quest Consults Ltd
 AppPublisherURL=https://dquest-research-analytics.github.io/DQuestReview/
 AppSupportURL=https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues
-AppCopyright=Copyright (c) 2026 Data Quest Consults Ltd. All rights reserved.
+AppCopyright=Copyright (c) 2026 Data Quest Consults Ltd. Licensed under AGPL-3.0-or-later.
 VersionInfoVersion={#AppVersionNum}
 VersionInfoCompany=Data Quest Consults Ltd
 VersionInfoDescription=DQuestReview installer
 VersionInfoProductName=DQuestReview
 VersionInfoProductTextVersion={#AppVersion}
-VersionInfoCopyright=Copyright (c) 2026 Data Quest Consults Ltd. All rights reserved.
+VersionInfoCopyright=Copyright (c) 2026 Data Quest Consults Ltd. Licensed under AGPL-3.0-or-later.
 DefaultDirName={autopf}\DQuestReview
 DefaultGroupName=DQuestReview
 PrivilegesRequired=lowest
@@ -43,6 +43,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\dist\DQuestReview\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\DQuestReview"; Filename: "{app}\DQuestReview.exe"

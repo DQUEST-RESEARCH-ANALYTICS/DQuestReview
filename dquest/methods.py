@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Review types and the methodology / reporting standards attached to each.
 
 Each review type fixes:

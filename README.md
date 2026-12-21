@@ -168,7 +168,25 @@ GitHub Actions runs them on every push and pull request; the Windows installer i
 - Viechtbauer W. metafor. *J Stat Softw* 2010;36(3).
 - Callaghan MW, Müller-Hansen F. Statistical stopping criteria for automated screening in systematic reviews. *Syst Rev* 2020;9:273.
 
-## Copyright
+## Licence
 
-Copyright (c) 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research & Analytics. All rights reserved.
-DQuestReview and the DQuest name and logo belong to Data Quest Consults Ltd.
+DQuestReview is free and open-source software, licensed under the
+**GNU Affero General Public License, version 3 or (at your option) any later version**
+(`AGPL-3.0-or-later`). The full text is in [`LICENSE`](LICENSE).
+
+In plain terms (the licence text is what counts):
+
+- You may use DQuestReview for any purpose, including commercial work, and study, change and share it.
+- If you share a copy, changed or not, you must share it under the same licence, with its source code.
+- If you change DQuestReview and let other people use your changed version **over a network**
+  (for example as a hosted website), you must offer those users the source code of your version.
+  The **Source code** link in the app's top bar does this; point it to your own source if you change the code.
+- There is no warranty.
+
+Organisations that cannot use AGPL software can ask about a commercial licence: info@dquestanalytics.com.
+
+Copyright (C) 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research & Analytics.
+
+**Name and logo.** The licence covers the code, not the brand. "DQuestReview", "DQuest" and the
+DQuest logo belong to Data Quest Consults Ltd. If you publish a modified version, give it a different
+name and logo, so users can tell it apart from the official releases.

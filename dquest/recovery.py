@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Password reset by email, and the confirmed email address it needs.
 
 A person adds an email address to their account; it is used only after they confirm it through a link

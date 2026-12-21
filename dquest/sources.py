@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 Data Quest Consults Ltd
 """Online literature sources: PubMed (NCBI E-utilities), OpenAlex, and open-access PDF retrieval.
 
 No API keys are needed. If the user saves a contact email in Settings it is sent as NCBI's `email`
