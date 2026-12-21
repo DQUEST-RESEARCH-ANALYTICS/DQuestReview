@@ -185,6 +185,12 @@ In plain terms (the licence text is what counts):
 
 Organisations that cannot use AGPL software can ask about a commercial licence: info@dquestanalytics.com.
 
+## Contributing
+
+Bug reports, ideas, testing, documentation and code are all welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Code contributions need a one-time agreement to the [Contributor Licence Agreement](CLA.md), which lets
+DQuest keep offering both the open-source and commercial licences. You keep the copyright in your work.
+
 Copyright (C) 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research & Analytics.
 
 **Name and logo.** The licence covers the code, not the brand. "DQuestReview", "DQuest" and the
