@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DQuestReview: systematic and scoping reviews, from search to PRISMA</title>
-<meta name="description" content="DQuestReview takes a systematic or scoping review from database search to screening, appraisal, data extraction, meta-analysis, GRADE and the PRISMA flow diagram. Free during beta.">
+<title>DQuestReview: systematic, scoping and qualitative reviews, from search to PRISMA</title>
+<meta name="description" content="DQuestReview takes a systematic, scoping or qualitative review from database search to screening, appraisal, data extraction, meta-analysis or qualitative synthesis, GRADE and the PRISMA flow diagram. Free during beta.">
 <meta property="og:title" content="DQuestReview: evidence synthesis, from search to PRISMA">
-<meta property="og:description" content="Screening, appraisal, extraction, meta-analysis, GRADE and PRISMA in one place. Free during beta.">
+<meta property="og:description" content="Screening, appraisal, extraction, meta-analysis, qualitative synthesis, GRADE and PRISMA in one place. Free during beta.">
 <meta property="og:image" content="images/records.webp">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -33,7 +33,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); }
 h1, h2, h3 { line-height: 1.15; letter-spacing: -.015em; margin: 0 0 .5em; }
 h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 800; }
@@ -202,7 +202,7 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
   <div class="wrap">
     <span class="badge"><i></i> Free during beta</span>
     <h1>Evidence synthesis,<br><span>from search to PRISMA.</span></h1>
-    <p class="lead">DQuestReview takes a systematic or scoping review through every stage: searching, de-duplicating, screening, appraisal, data extraction, meta-analysis, GRADE and the PRISMA flow diagram. It all happens in one place, with your team, and with AI that suggests but never decides.</p>
+    <p class="lead">DQuestReview takes a systematic, scoping or qualitative review through every stage: searching, de-duplicating, screening, appraisal, data extraction, meta-analysis or qualitative synthesis, GRADE and the PRISMA flow diagram. It all happens in one place, with your team, and with AI that suggests but never decides.</p>
     <div class="ctas">
       <a class="btn btn-primary" href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
@@ -229,13 +229,14 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
       <span class="chip">Systematic review with meta-analysis</span>
       <span class="chip">Review of prevalence</span>
       <span class="chip">Scoping review</span>
+      <span class="chip">Qualitative evidence synthesis</span>
       <span class="chip">Rapid review</span>
       <span class="chip">Umbrella review</span>
       <span class="chip">Other evidence syntheses</span>
     </div>
     <div class="chips">
-      <span class="chip"><b>PICO</b> · PCC · CoCoPop</span>
-      <span class="chip"><b>PRISMA 2020</b> · PRISMA-ScR</span>
+      <span class="chip"><b>PICO</b> · PCC · CoCoPop · PICo</span>
+      <span class="chip"><b>PRISMA 2020</b> · PRISMA-ScR · ENTREQ</span>
     </div>
   </div>
 </section>
@@ -250,11 +251,11 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
     </div>
     <div class="steps">
       <div class="step"><h3>Plan</h3><p>Write the protocol with the right question framework, inclusion criteria and registration details, and see which methods apply.</p></div>
-      <div class="step"><h3>Search &amp; import</h3><p>Search PubMed or OpenAlex inside the app, or import RIS, BibTeX, PubMed (NBIB) and CSV files. The query and date are saved for reporting.</p></div>
+      <div class="step"><h3>Search &amp; import</h3><p>Search PubMed or OpenAlex inside the app, or import RIS, BibTeX, PubMed (NBIB) and CSV files. Moving from ASReview, Rayyan or Covidence? Bring your screening decisions too.</p></div>
       <div class="step"><h3>Remove duplicates</h3><p>One click merges pairs with the same DOI or PMID. Other likely duplicates are shown side by side for you to decide.</p></div>
       <div class="step"><h3>Screen</h3><p>Title/abstract and full-text screening with keyboard shortcuts, blind dual screening, conflict resolution and relevance ranking.</p></div>
       <div class="step"><h3>Appraise &amp; extract</h3><p>Risk-of-bias and appraisal tools, extraction or charting forms you design, and optional Claude suggestions that you verify.</p></div>
-      <div class="step"><h3>Synthesise &amp; report</h3><p>Meta-analysis, GRADE summary of findings, evidence maps, the PRISMA flow diagram and reporting checklist, and exports for your manuscript.</p></div>
+      <div class="step"><h3>Synthesise &amp; report</h3><p>Meta-analysis with GRADE, or thematic and framework synthesis with GRADE-CERQual, evidence maps, the PRISMA flow diagram and reporting checklist, and exports for your manuscript.</p></div>
     </div>
   </div>
 </section>
@@ -270,6 +271,7 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
       <button class="tab" role="tab" aria-selected="true" aria-controls="p-screen" id="t-screen">Screening</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-verify" id="t-verify">AI-assisted extraction</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-meta" id="t-meta">Meta-analysis</button>
+      <button class="tab" role="tab" aria-selected="false" aria-controls="p-qual" id="t-qual">Qualitative synthesis</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-prisma" id="t-prisma">PRISMA</button>
       <button class="tab" role="tab" aria-selected="false" aria-controls="p-map" id="t-map">Evidence map</button>
     </div>
@@ -297,6 +299,15 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
           <li>Forest plots, subgroups, funnel plot, Egger's test and leave-one-out.</li>
           <li>Download an R or Stata script that reproduces the analysis.</li></ul></div>
       <div class="shot"><img loading="lazy" src="images/meta.webp" width="1428" height="1002" alt="Meta-analysis results with the pooled estimate, heterogeneity statistics and a forest plot with subgroups."></div>
+    </div>
+    <div class="panelx" role="tabpanel" id="p-qual" aria-labelledby="t-qual" hidden>
+      <div><h3>Qualitative evidence synthesis</h3>
+        <ul><li>Code participant quotations and authors&rsquo; interpretations from each included study.</li>
+          <li>Build a codebook of descriptive and analytical themes.</li>
+          <li>A framework matrix shows which studies support each theme.</li>
+          <li>Write review findings and rate confidence with GRADE-CERQual.</li>
+          <li>CASP qualitative appraisal, the ENTREQ checklist and an Excel export.</li></ul></div>
+      <div class="shot"><img loading="lazy" src="images/qual.webp" width="1600" height="1260" alt="A framework matrix of themes and codes against five included qualitative studies, with the number of coded excerpts in each cell."></div>
     </div>
     <div class="panelx" role="tabpanel" id="p-prisma" aria-labelledby="t-prisma" hidden>
       <div><h3>PRISMA, kept up to date for you</h3>
@@ -343,6 +354,12 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
         <h3>GRADE summary of findings</h3><p>Rate certainty for each outcome with a live rating as you judge each domain, and export the table.</p></div>
       <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></div>
         <h3>Find full texts</h3><p>Look up open-access PDFs through OpenAlex and Unpaywall, complete shortened abstracts, and attach your own PDFs.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v10H9l-4 4z"/><path d="M9 9h6M9 12h3"/></svg></div>
+        <h3>Qualitative evidence synthesis</h3><p>Thematic or framework synthesis: code excerpts, build themes, compare studies in a matrix and rate each finding with GRADE-CERQual.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13m0 0l-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0l3.5-3.5M7 16l3.5 3.5"/></svg></div>
+        <h3>Move from another tool</h3><p>Import ASReview, Rayyan or Covidence exports with the decisions already made, including labels and exclusion reasons, and carry on here.</p></div>
+      <div class="card"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4.5h6v2H9zM8.5 11l1.5 1.5 3-3M8.5 16.5l1.5 1.5 3-3"/></svg></div>
+        <h3>Reporting checklists</h3><p>PRISMA 2020, PRISMA-ScR and ENTREQ checklists to fill in as you go, exported ready for journal submission.</p></div>
     </div>
   </div>
 </section>
@@ -388,9 +405,9 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
           <li>All review types</li>
           <li>Screening and full-text review</li>
           <li>Team members and dual screening</li>
-          <li>Critical appraisal and GRADE</li>
+          <li>Critical appraisal, GRADE and GRADE-CERQual</li>
           <li>Extraction and charting forms</li>
-          <li>Meta-analysis and evidence maps</li>
+          <li>Meta-analysis, qualitative synthesis and evidence maps</li>
           <li>PRISMA diagram and checklist</li>
           <li>All exports</li>
           <li>The full user manual</li>
