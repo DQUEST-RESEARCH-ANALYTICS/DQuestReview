@@ -114,6 +114,10 @@ async function route() {
     S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "/ Your account";
     return viewAccount();
   }
+  if (parts[0] === "org" && parts[1]) {
+    S.project = null; $("#tabs").classList.add("hidden");
+    try { return await viewOrg(+parts[1]); } catch { location.hash = "#/"; return; }
+  }
   if (parts[0] !== "p" || !parts[1]) {
     S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "";
     return viewProjects();
@@ -320,7 +324,7 @@ async function viewProjects() {
   app.innerHTML = `<div class="grid g2">
     <div class="panel"><h2>Your reviews</h2>
       ${ps.length ? `<table>${ps.map((p) => `<tr class="click" data-id="${p.id}"><td><b>${esc(p.name)}</b><br>
-        <span class="muted small">${esc(p.method.name)} · ${esc(p.method.reporting)}</span></td>
+        <span class="muted small">${esc(p.method.name)} · ${esc(p.method.reporting)}${p.org_name ? ` · ${esc(p.org_name)}` : ""}</span></td>
         <td class="small">${p.n_refs} records</td><td>${pill(p.my_role)}</td></tr>`).join("")}</table>`
         : `<p class="muted">No reviews yet. Create one to start.</p>`}
     </div>
@@ -330,9 +334,11 @@ async function viewProjects() {
       <select name="review_type" id="rtype">${types.map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("")}</select>
       <div id="rtinfo" class="ai-box"></div>
       <div class="row" style="margin-top:14px"><button class="primary">Create</button></div></form></div></div>
+    <div class="panel" id="orgs" style="margin-top:16px"></div>
     <div class="panel hidden" id="online" style="margin-top:16px"></div>
     ${S.user?.is_admin ? `<div class="panel" id="invites" style="margin-top:16px"></div>` : ""}`;
   renderOnlineShare($("#online"));
+  renderOrgsPanel($("#orgs"));
   if ($("#invites")) renderInvites($("#invites"));
   const info = () => {
     const t = M.review_types[$("#rtype").value];

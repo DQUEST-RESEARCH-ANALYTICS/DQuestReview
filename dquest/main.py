@@ -55,9 +55,9 @@ async def viewers_read_only(request: Request, call_next):
         tok = auth[7:] if auth.lower().startswith("bearer ") else request.query_params.get("token", "")
         if tok:
             uid = auth_user_id(tok)
-            if uid is not None:
-                r = db.row("SELECT role FROM members WHERE project_id=? AND user_id=?", (int(m.group(1)), uid))
-                if r and r["role"] == "viewer":
+            p = db.row("SELECT id, org_id FROM projects WHERE id=?", (int(m.group(1)),)) if uid is not None else None
+            if p:
+                if project_role(p, uid) == "viewer":
                     return JSONResponse({"detail": "Viewers can read and export this review but not change it."}, 403)
     return await call_next(request)
 
@@ -145,14 +145,28 @@ def current_user(authorization: Optional[str] = Header(None), token: Optional[st
     return u
 
 
+def project_role(p: dict, uid: int) -> Optional[str]:
+    """A person's role in a review: owner | reviewer | viewer, or None. Admins of the review's organisation
+    are owners of it; the organisation's viewers can read it."""
+    m = db.row("SELECT role FROM members WHERE project_id=? AND user_id=?", (p["id"], uid))
+    role = m["role"] if m else None
+    if p.get("org_id"):
+        o = db.row("SELECT role FROM org_members WHERE org_id=? AND user_id=?", (p["org_id"], uid))
+        if o and o["role"] == "admin":
+            role = "owner"
+        elif o and o["role"] == "viewer" and role is None:
+            role = "viewer"
+    return role
+
+
 def membership(pid: int, user: dict) -> dict:
     p = db.row("SELECT * FROM projects WHERE id=?", (pid,))
     if not p:
         raise HTTPException(404, "Project not found")
-    m = db.row("SELECT role FROM members WHERE project_id=? AND user_id=?", (pid, user["id"]))
-    if not m:
+    role = project_role(p, user["id"])
+    if not role:
         raise HTTPException(403, "You are not a member of this project")
-    p["my_role"] = m["role"]
+    p["my_role"] = role
     return p
 
 
@@ -477,9 +491,17 @@ def _project_out(p):
 
 @app.get("/api/projects")
 def list_projects(user=Depends(current_user)):
-    ps = db.rows("SELECT p.*, m.role AS my_role, (SELECT COUNT(*) FROM refs r WHERE r.project_id=p.id AND r.duplicate_of IS NULL) AS n_refs "
-                 "FROM projects p JOIN members m ON m.project_id=p.id WHERE m.user_id=? ORDER BY p.id DESC", (user["id"],))
-    return [_project_out(p) for p in ps]
+    """Reviews the person belongs to, plus every review of an organisation where they are admin or viewer."""
+    ps = db.rows("SELECT p.*, o.name AS org_name, (SELECT COUNT(*) FROM refs r WHERE r.project_id=p.id AND r.duplicate_of IS NULL) AS n_refs "
+                 "FROM projects p LEFT JOIN orgs o ON o.id=p.org_id "
+                 "WHERE p.id IN (SELECT project_id FROM members WHERE user_id=?) "
+                 "OR p.org_id IN (SELECT org_id FROM org_members WHERE user_id=? AND role IN ('admin','viewer')) "
+                 "ORDER BY p.id DESC", (user["id"], user["id"]))
+    out = []
+    for p in ps:
+        p["my_role"] = project_role(p, user["id"])
+        out.append(_project_out(p))
+    return out
 
 
 @app.post("/api/projects")
@@ -507,6 +529,8 @@ def get_project(pid: int, user=Depends(current_user)):
     out = _project_out(p)
     out["members"] = db.rows("SELECT u.id, u.username, u.display_name, m.role FROM members m JOIN users u ON u.id=m.user_id "
                              "WHERE m.project_id=? ORDER BY m.role DESC, u.display_name", (pid,))
+    o = db.row("SELECT id, name FROM orgs WHERE id=?", (p["org_id"],)) if p.get("org_id") else None
+    out["org"] = o
     return out
 
 
@@ -1606,7 +1630,9 @@ def index():
 from .api2 import router as _router2  # noqa: E402
 from .qual import router as _router_qual  # noqa: E402
 from . import recovery  # noqa: E402
+from .orgs import router as _router_orgs  # noqa: E402
 
 app.include_router(_router2)
+app.include_router(_router_orgs)
 app.include_router(_router_qual)
 app.include_router(recovery.router)

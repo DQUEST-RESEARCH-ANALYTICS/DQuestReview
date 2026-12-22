@@ -569,7 +569,7 @@ def save_my_settings(body: MeIn, bg: BackgroundTasks, user=Depends(cu),
 def _deletion_plan(user):
     """What deleting this account would do. Reviews the person shares with others where they are the
     only owner block deletion: another member must be made an owner first, so nobody loses a review."""
-    rows = db.rows("""SELECT p.id, p.name, m.role,
+    rows = db.rows("""SELECT p.id, p.name, p.org_id, m.role,
                         (SELECT COUNT(*) FROM members x WHERE x.project_id=p.id AND x.user_id<>?) AS others,
                         (SELECT COUNT(*) FROM members x WHERE x.project_id=p.id AND x.user_id<>? AND x.role='owner') AS other_owners
                       FROM projects p JOIN members m ON m.project_id=p.id WHERE m.user_id=? ORDER BY p.name""",
@@ -577,7 +577,9 @@ def _deletion_plan(user):
     plan = {"delete": [], "leave": [], "blocked": []}
     for r in rows:
         item = {"id": r["id"], "name": r["name"]}
-        if r["others"] == 0:
+        if r["org_id"]:
+            plan["leave"].append(item)                # an organisation's review stays with the organisation
+        elif r["others"] == 0:
             plan["delete"].append(item)               # nobody else uses it
         elif r["role"] == "owner" and r["other_owners"] == 0:
             plan["blocked"].append(item)              # shared, and they are its only owner
@@ -591,6 +593,10 @@ def _deletion_plan(user):
             and not db.row("SELECT 1 FROM users WHERE id<>? AND is_admin=1 AND COALESCE(deleted, 0)=0", (user["id"],)):
         reasons.append("You are the site administrator. Make another account an administrator first "
                        "(on the server: sudo dquest-admin make-admin USERNAME).")
+    for o in db.rows("SELECT o.name FROM orgs o JOIN org_members m ON m.org_id=o.id AND m.user_id=? AND m.role='admin' "
+                     "WHERE NOT EXISTS (SELECT 1 FROM org_members x WHERE x.org_id=o.id AND x.role='admin' AND x.user_id<>?)",
+                     (user["id"], user["id"])):
+        reasons.append(f"You are the only admin of the organisation “{o['name']}”. Make another member an admin first.")
     if plan["blocked"]:
         reasons.append("You are the only owner of shared reviews. In each review's Settings → Team, make another "
                        "member an owner (or remove the other members) first.")
@@ -624,6 +630,7 @@ def delete_me(body: DeleteMeIn, user=Depends(cu)):
     for p in plan["delete"]:
         M.purge_project(p["id"])
     db.execute("DELETE FROM members WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM org_members WHERE user_id=?", (uid,))
     db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
     db.execute("DELETE FROM email_tokens WHERE user_id=?", (uid,))
     db.execute("DELETE FROM app_settings WHERE key LIKE ?", (f"user:{uid}:%",))

@@ -580,9 +580,11 @@ async function viewSettings() {
       <div class="panel"><h2>AI assistance</h2><p class="small">Relevance ranking: <b>always on</b>. A local model retrains from your decisions.</p>
       <div id="keypanel"></div>
       <p class="muted small">AI output is advisory only: it never counts as a reviewer vote or a saved extraction.</p></div>
+      <div class="panel" id="orgpanel"></div>
       <div class="panel" id="labelmgr"></div>
       ${own ? `<div class="panel"><h2>Danger zone</h2><button class="danger" id="delp">Delete this review</button></div>` : ""}</div></div>`;
   renderLabelManager($("#labelmgr"));
+  renderReviewOrg($("#orgpanel"));
   bindAccountPanel();
   renderKeyPanel($("#keypanel"));
   $("#share") && ($("#share").onchange = async () => { await api("PUT", "/api/desktop", { share: $("#share").checked }); toast("Saved. Restart DQuestReview to apply.", 4000); viewSettings(); });

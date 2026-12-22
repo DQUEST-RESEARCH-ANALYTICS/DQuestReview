@@ -103,3 +103,57 @@ def test_mmat_templates(client):
         assert len(t["domains"]) == 7 and t["judgments"] == ["Yes", "No", "Can't tell"]
         assert "overall score" in t["note"]
     assert client.get(f"/api/projects/{pid}/rob?template=mmat_mixed", headers=owner).status_code == 200
+
+
+def test_organisation_ownership_roles_and_dashboard(client):
+    admin, staff, head, outsider = auth(client, "dean"), auth(client, "tolu"), auth(client, "hod"), auth(client, "zara")
+    oid = client.post("/api/orgs", headers=admin, json={"name": "Dept of Demography"}).json()["id"]
+    assert client.post(f"/api/orgs/{oid}/members", headers=staff, json={"username": "hod"}).status_code == 404   # not in it
+    client.post(f"/api/orgs/{oid}/members", headers=admin, json={"username": "tolu", "role": "member"})
+    assert client.post(f"/api/orgs/{oid}/members", headers=staff, json={"username": "hod"}).status_code == 403   # admins only
+    client.post(f"/api/orgs/{oid}/members", headers=admin, json={"username": "hod", "role": "viewer"})
+    assert client.post(f"/api/orgs/{oid}/members", headers=admin, json={"username": "hod", "role": "boss"}).status_code == 400
+    assert client.post(f"/api/orgs/{oid}/members", headers=admin, json={"username": "dean", "role": "member"}).status_code == 400  # last admin
+
+    pid = _project(client, staff)                         # a staff member's own review
+    assert client.get(f"/api/projects/{pid}", headers=admin).status_code == 403
+    assert client.put(f"/api/projects/{pid}/org", headers=outsider, json={"org_id": oid}).status_code == 403
+    assert client.put(f"/api/projects/{pid}/org", headers=staff, json={"org_id": oid}).status_code == 200
+    assert client.get(f"/api/projects/{pid}", headers=staff).json()["org"]["name"] == "Dept of Demography"
+
+    # the admin now owns the review; the organisation viewer can read but not change it
+    assert client.get(f"/api/projects/{pid}", headers=admin).json()["my_role"] == "owner"
+    assert client.get(f"/api/projects/{pid}", headers=head).json()["my_role"] == "viewer"
+    assert client.get(f"/api/projects/{pid}", headers=outsider).status_code == 403
+    rid = _refs(client, head, pid)[0]["id"]
+    assert client.post(f"/api/projects/{pid}/refs/{rid}/vote", headers=head, json={"stage": "ta", "decision": "include"}).status_code == 403
+    assert pid in [p["id"] for p in client.get("/api/projects", headers=head).json()]
+
+    # dashboard
+    client.post(f"/api/projects/{pid}/refs/{rid}/vote", headers=staff, json={"stage": "ta", "decision": "include"})
+    d = client.get(f"/api/orgs/{oid}/dashboard", headers=head).json()
+    assert d["totals"]["reviews"] == 1 and d["totals"]["records"] == 2
+    assert d["reviews"][0]["owners"] == ["Tolu"]
+    assert client.get(f"/api/orgs/{oid}/dashboard", headers=outsider).status_code == 404
+
+    # the member leaves: the review stays in the organisation and the admin becomes its owner
+    assert client.delete(f"/api/orgs/{oid}/members/2", headers=admin).status_code == 200
+    assert client.get(f"/api/projects/{pid}", headers=staff).status_code == 403
+    members = client.get(f"/api/projects/{pid}", headers=admin).json()["members"]
+    assert [(m["username"], m["role"]) for m in members] == [("dean", "owner")]
+    # only an admin can move it out; an organisation with reviews cannot be deleted
+    assert client.delete(f"/api/orgs/{oid}", headers=admin).status_code == 400
+    assert client.put(f"/api/projects/{pid}/org", headers=admin, json={"org_id": None}).status_code == 200
+    assert client.delete(f"/api/orgs/{oid}", headers=admin).status_code == 200
+
+
+def test_account_deletion_keeps_organisation_reviews(client):
+    admin, staff = auth(client, "ngozi"), auth(client, "ife")
+    oid = client.post("/api/orgs", headers=admin, json={"name": "Centre"}).json()["id"]
+    client.post(f"/api/orgs/{oid}/members", headers=admin, json={"username": "ife"})
+    pid = _project(client, staff)
+    client.put(f"/api/projects/{pid}/org", headers=staff, json={"org_id": oid})
+    plan = client.get("/api/me/deletion", headers=staff).json()
+    assert plan["delete"] == [] and plan["leave"][0]["id"] == pid
+    # the only admin of an organisation must hand it over before deleting their account
+    assert any("only admin" in r for r in client.get("/api/me/deletion", headers=admin).json()["reasons"])
