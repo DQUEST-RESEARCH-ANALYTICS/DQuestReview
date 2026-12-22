@@ -651,7 +651,7 @@ async def import_refs(pid: int, file: UploadFile = File(...), source_name: str =
                 continue
         fmt, recs = parsers.detect_and_parse(file.filename, text)
     if not recs:
-        raise HTTPException(400, "No references found. Supported: RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV, Excel.")
+        raise HTTPException(400, "No references found. Supported: RIS, BibTeX, PubMed/MEDLINE (.nbib), Web of Science plain text or tab-delimited, Scopus CSV, CSV, Excel.")
     if tool:
         try:
             DI.apply(tool, recs, decision_stage, covidence_list)

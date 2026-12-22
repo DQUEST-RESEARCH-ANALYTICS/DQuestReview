@@ -23,7 +23,7 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 
 **Searching and importing**
 - Search PubMed (E-utilities), OpenAlex, Semantic Scholar or Crossref inside the app and import the results. The query and date are stored for search-strategy reporting.
-- Import RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV and Excel files, including Google Scholar results exported from Publish or Perish.
+- Import RIS, BibTeX, PubMed/MEDLINE (.nbib), Web of Science (plain text and tab-delimited), Scopus CSV, CSV and Excel files, including Google Scholar results exported from Publish or Perish.
 - **Move a review from another tool:** import ASReview, Rayyan or Covidence exports together with the screening decisions already made (labels and exclusion reasons are kept), then continue here.
 - Remove duplicates automatically by DOI/PMID and fuzzy title matching, with a side-by-side review of uncertain pairs.
 

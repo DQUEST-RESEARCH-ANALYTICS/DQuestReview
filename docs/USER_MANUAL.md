@@ -401,7 +401,9 @@ Export your results from the other database first:
 
 | Database or tool | Export format to choose |
 |---|---|
-| Scopus, Web of Science, Embase, CINAHL, EBSCO, Ovid | RIS |
+| Web of Science | **Export → Plain text file** (or Tab delimited file, or RIS), **Record content: Full record**. At most 1,000 records per file: export records 1–1,000, then 1,001–2,000, and so on |
+| Scopus | **Export → CSV** (or RIS), with **all information** ticked, including abstract and keywords. At most 20,000 records per CSV file |
+| Embase, CINAHL, EBSCO, Ovid | RIS |
 | EndNote, Zotero, Mendeley | RIS (or BibTeX) |
 | PubMed (website) | "PubMed" format (.nbib or .txt) |
 | Google Scholar (via Publish or Perish) | RIS or CSV (see [9.6](#96-google-scholar-with-publish-or-perish)) |
@@ -409,13 +411,15 @@ Export your results from the other database first:
 
 Then, in the **Import a file** panel:
 
-1. **File(s)**: click **Choose files** and select one or more files. Accepted: `.ris`, `.bib`, `.bibtex`, `.nbib`, `.txt`, `.csv`, `.tsv`, `.enw` and Excel `.xlsx` (first sheet, with a header row).
+1. **File(s)**: click **Choose files** and select one or more files. Accepted: `.ris`, `.bib`, `.bibtex`, `.nbib`, `.txt`, `.csv`, `.tsv`, `.enw` and Excel `.xlsx` (first sheet, with a header row). Web of Science plain text and tab-delimited files and Scopus CSV files are recognised automatically, whatever the file is called.
 2. **Source name**: for example `Scopus`, `Embase (Ovid)`, `CINAHL`. If left blank, the file name is used.
 3. **Source type (PRISMA)**:
    - **Database**: bibliographic databases.
    - **Register**: trial registers such as ClinicalTrials.gov.
    - **Other**: citation searching, websites, organisations, hand searching.
 4. Click **Import**. A message confirms how many records were imported.
+
+**A large Web of Science or Scopus search in several files?** Select all the files at once with the same **Source name** (for example `Web of Science Core Collection`). The PRISMA diagram adds them up as one source. Then remove duplicates (section 10): Web of Science and Scopus overlap a lot, and DQuestReview matches them by DOI, PubMed ID and title.
 
 ### 9.3 The imported searches list
 

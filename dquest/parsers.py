@@ -1,5 +1,6 @@
 # Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
-"""Parsers for common reference export formats: RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV.
+"""Parsers for common reference export formats: RIS, BibTeX, PubMed/MEDLINE (.nbib), Web of Science plain text
+and tab-delimited, and CSV (including Scopus and Publish or Perish exports).
 
 Every parser returns a list of dicts with the keys in FIELDS.
 """
@@ -229,6 +230,85 @@ def parse_bibtex(text: str) -> list:
     return out
 
 
+# ---------------------------------------------------------------- Web of Science
+# Web of Science "Plain text file" and "Tab delimited file" exports use the same two-letter field tags.
+WOS_MAP = {"TI": "title", "AB": "abstract", "SO": "journal", "PY": "year", "VL": "volume", "IS": "issue",
+           "DI": "doi", "PM": "pmid"}
+WOS_RECORD = "https://www.webofscience.com/wos/woscc/full-record/"
+
+
+def _wos_finish(f: dict) -> dict:
+    """f: tag → list of lines. Builds one record."""
+    rec = _empty()
+    for tag, field in WOS_MAP.items():
+        rec[field] = " ".join(f.get(tag, []))
+    if not rec["year"]:
+        rec["year"] = " ".join(f.get("EA", []))            # early access date, for records not yet in an issue
+    authors = f.get("AU") or f.get("AF") or []
+    if len(authors) == 1 and ";" in authors[0]:           # tab-delimited: one cell, "Smith, J; Jones, A"
+        authors = authors[0].split(";")
+    keywords = []
+    for tag in ("DE", "ID"):                               # author keywords, then Keywords Plus
+        keywords += re.split(r";", " ".join(f.get(tag, [])))
+    if not rec["doi"] and f.get("D2"):
+        rec["doi"] = " ".join(f["D2"])                     # book DOI
+    ar = " ".join(f.get("AR", []))                         # article number, for journals without pages
+    ut = " ".join(f.get("UT", []))
+    if ut:
+        rec["url"] = WOS_RECORD + ut
+    rec = _finish(rec, authors, keywords, " ".join(f.get("BP", [])) or ar, " ".join(f.get("EP", [])))
+    rec["title"] = rec["title"].rstrip(".")
+    return rec
+
+
+def is_wos_plain(text: str) -> bool:
+    head = text.lstrip("\ufeff").lstrip()[:300]
+    return bool(re.match(r"^FN (Clarivate|Thomson Reuters)", head) or re.match(r"^FN [^\n]*\nVR ", head)
+                or (re.match(r"^PT [A-Z]\s*$", head.split("\n", 1)[0]) and "\nER" in text[:20000]))
+
+
+def parse_wos(text: str) -> list:
+    """Web of Science plain text: a tag in the first two columns, its value from column 4, continuation lines
+    indented by three spaces, each record closed by ER and the file by EF."""
+    out, f, last = [], None, None
+    for line in text.lstrip("\ufeff").splitlines():
+        tag, val = line[:2], line[3:].strip()
+        if line.startswith("   ") and f is not None and last:
+            if val:
+                f[last].append(val)
+            continue
+        if tag in ("FN", "VR", "EF") or not tag.strip():
+            continue
+        if tag == "ER":
+            if f is not None:
+                rec = _wos_finish(f)
+                if rec["title"] or rec["doi"]:
+                    out.append(rec)
+            f, last = None, None
+            continue
+        if f is None:
+            f = {}
+        f.setdefault(tag, [])
+        if val:
+            f[tag].append(val)
+        last = tag
+    return out
+
+
+def _wos_tab_rows(reader, headers) -> list:
+    out = []
+    for r in reader:
+        f = {}
+        for h, orig in headers.items():
+            v = (r.get(orig) or "").strip()
+            if v:
+                f[h.upper()] = [v]
+        rec = _wos_finish(f)
+        if rec["title"] or rec["doi"]:
+            out.append(rec)
+    return out
+
+
 # ---------------------------------------------------------------- CSV
 CSV_ALIASES = {
     "title": ["title", "article title", "document title", "primary_title", "ti"],
@@ -240,7 +320,7 @@ CSV_ALIASES = {
     "issue": ["issue", "number", "is"],
     "pages": ["pages", "page"],
     "doi": ["doi", "di"],
-    "pmid": ["pmid", "pubmed id"],
+    "pmid": ["pmid", "pubmed id", "pubmed_id"],
     "url": ["url", "link", "articleurl"],
     "keywords": ["keywords", "author keywords", "index keywords", "de"],
 }
@@ -260,6 +340,12 @@ def parse_csv(text: str) -> list:
             if a in headers:
                 colmap[field] = headers[a]
                 break
+    # Web of Science "Tab delimited file": the columns are the plain-text field tags (PT, AU, TI, SO, BP, UT …)
+    if {"pt", "ti", "so", "ut"} <= set(headers) or {"pt", "au", "ti", "py"} <= set(headers):
+        return _wos_tab_rows(reader, headers)
+    # Scopus CSV: pages in "Page start" / "Page end", keywords in two columns, authors separated by ";"
+    # (older exports: ","), and an EID record number
+    scopus = "eid" in headers or ("source title" in headers and "page start" in headers)
     # Publish or Perish (Google Scholar and other searches): authors are comma-separated ("J Smith, A Jones"),
     # pages come as StartPage / EndPage
     pop = "gsrank" in headers or ("articleurl" in headers and "cites" in headers)
@@ -271,6 +357,16 @@ def parse_csv(text: str) -> list:
         if not (rec["title"] or rec["doi"]):
             continue
         rec["_row"] = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
+        if scopus:
+            row = rec["_row"]
+            authors = rec["authors"]                                  # "Smith J.; Jones A.B." or, older, "Smith J., Jones A.B."
+            authors = authors.split(";") if ";" in authors else re.split(r"(?<=\.),\s+", authors)
+            keywords = [k for col in ("author keywords", "index keywords") for k in row.get(col, "").split(";")]
+            sp, ep = row.get("page start", ""), row.get("page end", "")
+            if not sp and row.get("art. no.", ""):
+                sp = row["art. no."]
+            out.append(_finish(rec, authors, keywords, sp, ep))
+            continue
         if pop:
             sp, ep = rec["_row"].get("startpage", ""), rec["_row"].get("endpage", "")
             if sp and not rec["pages"]:
@@ -296,6 +392,8 @@ def detect_and_parse(filename: str, text: str) -> tuple:
         return "medline", parse_medline(text)
     if name.endswith((".ris", ".enw")) or re.match(r"^TY  -", head):
         return "ris", parse_ris(text)
+    if is_wos_plain(text):
+        return "wos", parse_wos(text)
     if name.endswith((".csv", ".tsv", ".txt")):
         return "csv", parse_csv(text)
     # last resort: try them in turn

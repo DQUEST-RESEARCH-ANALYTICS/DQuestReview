@@ -442,7 +442,7 @@ async function showRecord(rid) {
 async function viewImport() {
   const imps = await api("GET", P("/imports"));
   app.innerHTML = `<div class="grid g2"><div>${searchPanelHTML()}<div class="panel"><h2>Import a file</h2>
-    <p class="muted small">RIS (EndNote, Zotero, Mendeley, Scopus, Embase, Web of Science), BibTeX, PubMed/MEDLINE (.nbib), CSV or Excel. Import each database search as a separate file so the PRISMA diagram can count sources.</p>
+    <p class="muted small">RIS (EndNote, Zotero, Mendeley, Scopus, Embase, Web of Science), Web of Science plain text or tab-delimited, Scopus CSV, BibTeX, PubMed/MEDLINE (.nbib), CSV or Excel. Import each database search as a separate file so the PRISMA diagram can count sources.</p>
     <form id="imf"><label>File(s)</label><input type="file" name="file" multiple required accept=".ris,.bib,.bibtex,.nbib,.txt,.csv,.tsv,.enw,.xlsx">
     <p class="small" style="margin:6px 0 0">Google Scholar? Search it in the free <b>Publish or Perish</b> app and export RIS or CSV. <a href="#" id="gsfill">Fill in the source for Google Scholar</a> · <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md#96-google-scholar-with-publish-or-perish" target="_blank" rel="noopener">how to</a></p>
     <label>Source name</label><input name="source_name" placeholder="e.g. MEDLINE (Ovid), Embase, CENTRAL">
