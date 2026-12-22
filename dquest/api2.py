@@ -290,7 +290,7 @@ def ma_rows_export(pid, user):
 
 # ======================================================================= literature search import
 class SearchIn(BaseModel):
-    source: str              # pubmed | openalex
+    source: str              # pubmed | openalex | semanticscholar | crossref
     query: str
     max_records: int = 5000
     source_name: str = ""
@@ -302,6 +302,10 @@ def _email(user):
 
 def _oa_key(user):
     return db.get_setting(f"user:{user['id']}:openalex_key", "") or ""
+
+
+def _s2_key(user):
+    return db.get_setting(f"user:{user['id']}:s2_key", "") or ""
 
 
 @router.post("/api/projects/{pid}/search/count")
@@ -317,6 +321,10 @@ def search_count(pid: int, body: SearchIn, user=Depends(cu)):
             if not _oa_key(user) and out["count"] > 10000:
                 out["note"] = "OpenAlex allows 10,000 records per search without an API key; add a free key in Settings to import more."
             return out
+        if body.source == "semanticscholar":
+            return sources.s2_count(body.query, _s2_key(user))
+        if body.source == "crossref":
+            return sources.crossref_count(body.query, _email(user))
     except sources.SourceError as e:
         raise HTTPException(502, str(e))
     raise HTTPException(400, "Unknown source")
@@ -331,6 +339,10 @@ def search_import(pid: int, body: SearchIn, user=Depends(cu)):
             recs, name = sources.pubmed_fetch(body.query, n, _email(user)), body.source_name or "PubMed"
         elif body.source == "openalex":
             recs, name = sources.openalex_fetch(body.query, n, _email(user), _oa_key(user)), body.source_name or "OpenAlex"
+        elif body.source == "semanticscholar":
+            recs, name = sources.s2_fetch(body.query, n, _s2_key(user)), body.source_name or "Semantic Scholar"
+        elif body.source == "crossref":
+            recs, name = sources.crossref_fetch(body.query, n, _email(user)), body.source_name or "Crossref"
         else:
             raise HTTPException(400, "Unknown source")
     except sources.SourceError as e:
@@ -519,6 +531,7 @@ class MeIn(BaseModel):
     password: Optional[str] = None
     current_password: Optional[str] = None
     openalex_key: Optional[str] = None
+    s2_key: Optional[str] = None
 
 
 def _password_free(user) -> bool:
@@ -531,7 +544,7 @@ def my_settings(user=Depends(cu)):
     from . import recovery
     full = db.row("SELECT email, email_verified_at FROM users WHERE id=?", (user["id"],))
     return {"display_name": user["display_name"], "username": user["username"], "contact_email": _email(user),
-            "openalex_key_set": bool(_oa_key(user)), "password_reset": recovery.enabled(),
+            "openalex_key_set": bool(_oa_key(user)), "s2_key_set": bool(_s2_key(user)), "password_reset": recovery.enabled(),
             "email": full["email"] if full["email_verified_at"] else "",
             "pending_email": recovery.pending_email(user["id"]) if recovery.enabled() else "",
             "needs_current_password": not _password_free(user)}
@@ -549,6 +562,8 @@ def save_my_settings(body: MeIn, bg: BackgroundTasks, user=Depends(cu),
         db.set_setting(f"user:{user['id']}:email", e)
     if body.openalex_key is not None:
         db.set_setting(f"user:{user['id']}:openalex_key", body.openalex_key.strip())
+    if body.s2_key is not None:
+        db.set_setting(f"user:{user['id']}:s2_key", body.s2_key.strip())
     if body.password:
         if len(body.password) < 6:
             raise HTTPException(400, "Password must be at least 6 characters")

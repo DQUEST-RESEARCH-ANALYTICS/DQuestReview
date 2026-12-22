@@ -22,8 +22,8 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 ## Features
 
 **Searching and importing**
-- Search PubMed (E-utilities) or OpenAlex inside the app and import the results. The query and date are stored for search-strategy reporting.
-- Import RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV and Excel files.
+- Search PubMed (E-utilities), OpenAlex, Semantic Scholar or Crossref inside the app and import the results. The query and date are stored for search-strategy reporting.
+- Import RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV and Excel files, including Google Scholar results exported from Publish or Perish.
 - **Move a review from another tool:** import ASReview, Rayyan or Covidence exports together with the screening decisions already made (labels and exclusion reasons are kept), then continue here.
 - Remove duplicates automatically by DOI/PMID and fuzzy title matching, with a side-by-side review of uncertain pairs.
 
@@ -175,6 +175,7 @@ GitHub Actions runs them on every push and pull request; the Windows installer i
 - Hong QN et al. The Mixed Methods Appraisal Tool (MMAT) version 2018 for information professionals and researchers. *Educ Inf* 2018;34(4):285–91.
 - Guyatt GH et al. GRADE guidelines. *J Clin Epidemiol* 2011.
 - Viechtbauer W. metafor. *J Stat Softw* 2010;36(3).
+- Haddaway NR, Collins AM, Coughlin D, Kirk S. The role of Google Scholar in evidence reviews and its applicability to grey literature searching. *PLoS One* 2015;10(9):e0138237.
 - Callaghan MW, Müller-Hansen F. Statistical stopping criteria for automated screening in systematic reviews. *Syst Rev* 2020;9:273.
 
 ## Licence

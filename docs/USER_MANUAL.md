@@ -65,7 +65,7 @@ DQuestReview takes you through the whole evidence-synthesis process in one place
 | Stage | Tab | What you do there |
 |---|---|---|
 | Plan | **Protocol**, **Settings** | Choose the review type, write the question (PICO, PCC or CoCoPop), set criteria, exclusion reasons and team |
-| Search | **Import** | Search PubMed or OpenAlex inside the app, or import RIS/BibTeX/NBIB/CSV files from other databases |
+| Search | **Import** | Search PubMed, OpenAlex, Semantic Scholar or Crossref inside the app, or import RIS/BibTeX/NBIB/CSV files from other databases and Google Scholar (via Publish or Perish) |
 | De-duplicate | **Duplicates** | Merge duplicate records found by DOI, PMID or similar titles |
 | Screen titles and abstracts | **Title/abstract** or **Records** | Include, exclude or "maybe" each record, alone or with blind co-reviewers |
 | Resolve disagreements | **Conflicts** | The owner makes the final decision where reviewers disagree |
@@ -373,21 +373,25 @@ Labels organise records. Examples: "background", "check with team", "ML methods"
 
 Import each database search **separately**. The PRISMA diagram counts records per source.
 
-### 9.1 Searching PubMed or OpenAlex inside the app
+### 9.1 Searching PubMed, OpenAlex, Semantic Scholar or Crossref inside the app
 
 The **Search a database** panel:
 
-1. **Source**: choose **PubMed (MEDLINE)** or **OpenAlex**.
+1. **Source**: choose **PubMed (MEDLINE)**, **OpenAlex**, **Semantic Scholar** or **Crossref**. All four are free official services; no account is needed.
 2. **Query**:
    - For **PubMed**, use normal PubMed syntax. For example: `(tuberculosis[MeSH] OR tuberculosis[tiab]) AND ("machine learning"[tiab] OR "random forest"[tiab] OR "neural network"[tiab]) AND (outcome*[tiab] OR mortality[tiab])`.
    - For **OpenAlex**, use free text such as `tuberculosis "machine learning" treatment outcome`, or an OpenAlex filter such as `title_and_abstract.search:(tuberculosis AND "machine learning"),publication_year:>2014`.
+   - For **Semantic Scholar**, the search covers titles and abstracts. Write **+** for AND, **|** for OR and **-** to exclude a word, put phrases in "quotes", use **\*** for word endings and ( ) to group. For example: `tuberculosis + ("machine learning" | "random forest" | "neural network*")`. To filter, add ` | ` (a space, a bar, a space) and then filters joined with `&`: `tuberculosis + "machine learning" | year=2015- & publicationTypes=JournalArticle`. Filters: `year` (e.g. `2015-`, `2015-2020`), `publicationTypes` (e.g. `JournalArticle,Review`), `fieldsOfStudy` (e.g. `Medicine`), `venue`, `minCitationCount`, `openAccessPdf`.
+   - For **Crossref**, type plain words. Crossref has no AND/OR: it ranks every record that contains any of your words, most relevant first, so counts run into the millions. Import only the top few hundred (the limit changes to 300 when you choose Crossref), and report it as such. Filters go after ` | `, comma-separated: `tuberculosis machine learning outcome | from-pub-date:2015,type:journal-article`. Crossref is useful for finding records by DOI-registered publishers that other sources miss, including many African journals; many records have no abstract.
 3. Click **Count results** first. The number of matching records appears next to the buttons. For PubMed, PubMed's interpretation of your query is shown too, so you can check it.
 4. Adjust the query until the count makes sense.
 5. **Import at most**: a safety limit (default 5,000).
-6. **Source name in PRISMA**: how this source appears in the flow diagram (default "PubMed" or "OpenAlex").
+6. **Source name in PRISMA**: how this source appears in the flow diagram (default: the source's name).
 7. Click **Import results**. Large searches take about a minute.
 
 The exact query and the date are saved with the import, for your search-strategy reporting (PRISMA item 7).
+
+**Semantic Scholar is slow or says it is busy?** Without a key, everyone shares one public limit. Request a free API key on semanticscholar.org (Product → API) and save it in **Settings → Your account → Semantic Scholar API key**.
 
 ![Figure 5. The Import tab: Search a database and Import a file (left), the list of imported searches and the abstract check (right).](images/05_import.png)
 
@@ -400,7 +404,7 @@ Export your results from the other database first:
 | Scopus, Web of Science, Embase, CINAHL, EBSCO, Ovid | RIS |
 | EndNote, Zotero, Mendeley | RIS (or BibTeX) |
 | PubMed (website) | "PubMed" format (.nbib or .txt) |
-| Google Scholar (via Publish or Perish, etc.) | RIS or CSV |
+| Google Scholar (via Publish or Perish) | RIS or CSV (see [9.6](#96-google-scholar-with-publish-or-perish)) |
 | A spreadsheet | CSV with a header row (title, abstract, authors, year, journal, doi…) |
 
 Then, in the **Import a file** panel:
@@ -448,6 +452,22 @@ If you started screening in ASReview, Rayyan or Covidence, the **Move a review f
 | Covidence | The list decides the decision; tags become labels; an exclusion-reason column is kept |
 
 Imported decisions are recorded as **final decisions** (shown as **Imported decision** on the record), not as votes by a reviewer. Full-text exclusions with no reason are given **Reason not recorded**; edit them in the Records tab if you need reasons for the flow diagram. The imports list shows a **decisions from …** tag on these imports.
+
+### 9.6 Google Scholar with Publish or Perish
+
+Google Scholar has no official way for other software to search it, so DQuestReview cannot search it directly. Use the free **Publish or Perish** app (by Anne-Wil Harzing, for Windows and macOS) to search Google Scholar on your own computer, then import the file.
+
+1. Download and install Publish or Perish from harzing.com.
+2. In Publish or Perish, choose **New → Google Scholar search**.
+3. Type your search. Google Scholar accepts simple searches only: `"exact phrase"`, OR between words, and `-` to exclude a word. Put the most important words in **Title words** to keep results focused, and set the years if needed.
+4. Set **Maximum number of results**. Google Scholar shows at most 1,000. The usual practice is to screen the first 200 to 300 results, sorted by relevance (Haddaway et al., 2015).
+5. Click **Search** and wait for the results.
+6. Choose **File → Save Results → RIS** (or **CSV**) and save the file.
+7. In DQuestReview's **Import a file** panel, click **Fill in the source for Google Scholar** (under the panel's introduction). This sets the source name to "Google Scholar (via Publish or Perish)" and the source type to **Other**, where PRISMA 2020 counts websites and search engines. Change the type to **Database** if your protocol counts Google Scholar as one.
+8. Choose the file and click **Import**.
+9. Google Scholar gives only short snippets, not abstracts. Click **Complete abstracts from PubMed / OpenAlex** (9.4) to fill in full abstracts where they exist.
+
+**What to report (PRISMA item 7):** the date, the exact search, that it was run through Publish or Perish, and how many results you screened (for example, "the first 300 results, sorted by relevance"). Google Scholar results change over time and cannot be reproduced exactly, so keep the exported file.
 
 ---
 

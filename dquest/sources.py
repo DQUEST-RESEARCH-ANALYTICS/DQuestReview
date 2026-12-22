@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
-"""Online literature sources: PubMed (NCBI E-utilities), OpenAlex, and open-access PDF retrieval.
+"""Online literature sources: PubMed (NCBI E-utilities), OpenAlex, Semantic Scholar, Crossref, and
+open-access PDF retrieval.
 
-No API keys are needed. If the user saves a contact email in Settings it is sent as NCBI's `email`
+No API keys are needed (a free Semantic Scholar key avoids its shared rate limit). If the user saves a contact email in Settings it is sent as NCBI's `email`
 parameter and OpenAlex's `mailto` (their "polite pool"), and enables Unpaywall lookups, which
 require one. Nothing personal is sent otherwise.
 """
@@ -137,6 +138,153 @@ def openalex_fetch(query: str, max_records: int = 10000, email: str = "", api_ke
             if len(d.get("results", [])) < 200:
                 break
             page += 1
+    return recs[:max_records]
+
+
+# ------------------------------------------------------------------ Semantic Scholar
+S2 = "https://api.semanticscholar.org/graph/v1"
+S2_FIELDS = "title,abstract,authors,year,venue,journal,externalIds,url,publicationTypes,fieldsOfStudy"
+# optional filters after " | ", e.g.  machine learning malaria | year=2015- & publicationTypes=JournalArticle
+S2_FILTERS = {"year", "publicationDateOrYear", "publicationTypes", "fieldsOfStudy", "venue", "minCitationCount", "openAccessPdf"}
+
+
+def split_filters(query: str, allowed: set, sep: str = "&") -> tuple:
+    """'text | a=1 & b=2' → ('text', {'a': '1', 'b': '2'}). Unknown filter names are refused, not ignored,
+    so the reported search strategy always matches what was run."""
+    text, _, rest = query.partition(" | ")
+    params = {}
+    for part in [p.strip() for p in rest.split(sep) if p.strip()]:
+        k, eq, v = part.partition("=")
+        k = k.strip()
+        if not eq or k not in allowed:
+            raise SourceError(f"Unknown filter '{part}'. Use: {', '.join(sorted(allowed))}")
+        params[k] = v.strip()
+    return text.strip(), params
+
+
+def _s2_headers(api_key: str) -> dict:
+    return {"x-api-key": api_key} if api_key else {}
+
+
+def _s2_get(path: str, params: dict, api_key: str = "") -> dict:
+    url = f"{S2}{path}?" + urllib.parse.urlencode({k: v for k, v in params.items() if v not in (None, "")})
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json", **_s2_headers(api_key)})
+    last = None
+    for attempt in range(5):           # the keyless pool is shared and often answers 429: back off and retry
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code in (429, 500, 502, 503, 504):
+                time.sleep(2 * (attempt + 1))
+                continue
+            detail = ""
+            try:
+                detail = json.loads(e.read()).get("error", "")
+            except Exception:
+                pass
+            raise SourceError(f"Semantic Scholar returned HTTP {e.code}{': ' + detail if detail else ''}") from e
+        except (urllib.error.URLError, TimeoutError) as e:
+            last = e
+            time.sleep(2 * (attempt + 1))
+    raise SourceError("Semantic Scholar is busy. Try again in a minute, or add a free API key in Settings."
+                      if isinstance(last, urllib.error.HTTPError) and last.code == 429 else f"Could not reach Semantic Scholar: {last}")
+
+
+def s2_record(p: dict) -> dict:
+    rec = {k: "" for k in parsers.FIELDS}
+    rec["title"] = p.get("title") or ""
+    rec["abstract"] = p.get("abstract") or ""
+    rec["authors"] = "; ".join(a.get("name", "") for a in p.get("authors") or [])
+    rec["year"] = str(p.get("year") or "")
+    j = p.get("journal") or {}
+    rec["journal"] = j.get("name") or p.get("venue") or ""
+    rec["volume"] = j.get("volume") or ""
+    rec["pages"] = re.sub(r"\s+", "", j.get("pages") or "")
+    ids = p.get("externalIds") or {}
+    rec["doi"] = parsers.clean_doi(ids.get("DOI") or "")
+    rec["pmid"] = str(ids.get("PubMed") or "")
+    rec["url"] = p.get("url") or ""
+    rec["keywords"] = "; ".join(p.get("fieldsOfStudy") or [])
+    return {k: re.sub(r"\s+", " ", v or "").strip() for k, v in rec.items()}
+
+
+def s2_count(query: str, api_key: str = "") -> dict:
+    text, f = split_filters(query, S2_FILTERS)
+    d = _s2_get("/paper/search/bulk", {"query": text, "fields": "paperId", **f}, api_key)
+    return {"count": int(d.get("total") or 0)}
+
+
+def s2_fetch(query: str, max_records: int = 10000, api_key: str = "") -> list:
+    """Bulk search: Boolean syntax (+ | - "phrase" * ( )) over titles and abstracts, 1,000 records a page."""
+    text, f = split_filters(query, S2_FILTERS)
+    recs, token = [], None
+    while len(recs) < max_records:
+        d = _s2_get("/paper/search/bulk", {"query": text, "fields": S2_FIELDS, "token": token, **f}, api_key)
+        recs += [s2_record(p) for p in d.get("data") or [] if p.get("title")]
+        token = d.get("token")
+        if not token or not d.get("data"):
+            break
+        time.sleep(0 if api_key else 1.1)   # keyless: about one request a second
+    return recs[:max_records]
+
+
+# ------------------------------------------------------------------ Crossref
+CROSSREF = "https://api.crossref.org"
+# optional filters after " | ", comma-separated as Crossref writes them: from-pub-date:2015,type:journal-article
+CROSSREF_FILTERS = {"from-pub-date", "until-pub-date", "type", "has-abstract", "issn", "prefix", "from-online-pub-date",
+                    "until-online-pub-date", "has-full-text", "is-update"}
+CROSSREF_SELECT = "DOI,title,author,issued,container-title,volume,issue,page,abstract,URL,subject,type"
+
+
+def _crossref_params(query: str, email: str) -> dict:
+    text, _, rest = query.partition(" | ")
+    filt = []
+    for part in [p.strip() for p in rest.split(",") if p.strip()]:
+        k = part.partition(":")[0].strip()
+        if ":" not in part or k not in CROSSREF_FILTERS:
+            raise SourceError(f"Unknown filter '{part}'. Use: {', '.join(sorted(CROSSREF_FILTERS))}")
+        filt.append(part)
+    return {"query": text.strip(), "filter": ",".join(filt), "mailto": email}
+
+
+def _jats(text: str) -> str:
+    text = re.sub(r"<jats:title>.*?</jats:title>", " ", text or "", flags=re.S | re.I)
+    return re.sub(r"<[^>]+>", " ", text)
+
+
+def crossref_record(w: dict) -> dict:
+    rec = {k: "" for k in parsers.FIELDS}
+    rec["title"] = " ".join(w.get("title") or [])
+    rec["abstract"] = _jats(w.get("abstract") or "")
+    rec["authors"] = "; ".join(", ".join(x for x in (a.get("family"), a.get("given")) if x) or a.get("name", "")
+                               for a in w.get("author") or [])
+    parts = ((w.get("issued") or {}).get("date-parts") or [[None]])[0]
+    rec["year"] = str(parts[0] or "") if parts else ""
+    rec["journal"] = (w.get("container-title") or [""])[0]
+    rec["volume"], rec["issue"], rec["pages"] = w.get("volume") or "", w.get("issue") or "", w.get("page") or ""
+    rec["doi"] = parsers.clean_doi(w.get("DOI") or "")
+    rec["url"] = w.get("URL") or ""
+    rec["keywords"] = "; ".join(w.get("subject") or [])
+    return {k: re.sub(r"\s+", " ", v or "").strip() for k, v in rec.items()}
+
+
+def crossref_count(query: str, email: str = "") -> dict:
+    d = json.loads(_get(f"{CROSSREF}/works", _crossref_params(query, email) | {"rows": 0}))
+    return {"count": int(d["message"]["total-results"]),
+            "note": "Crossref ranks every record that matches any of your words, most relevant first, so the count is large. "
+                    "Import the top few hundred, as you would from Google Scholar."}
+
+
+def crossref_fetch(query: str, max_records: int = 1000, email: str = "") -> list:
+    recs, cursor = [], "*"
+    base = _crossref_params(query, email) | {"select": CROSSREF_SELECT}
+    while cursor and len(recs) < max_records:
+        d = json.loads(_get(f"{CROSSREF}/works", base | {"rows": min(1000, max_records - len(recs)), "cursor": cursor}))
+        items = d["message"].get("items") or []
+        recs += [crossref_record(w) for w in items if w.get("title")]
+        cursor = d["message"].get("next-cursor") if items else None
     return recs[:max_records]
 
 

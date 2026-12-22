@@ -444,6 +444,7 @@ async function viewImport() {
   app.innerHTML = `<div class="grid g2"><div>${searchPanelHTML()}<div class="panel"><h2>Import a file</h2>
     <p class="muted small">RIS (EndNote, Zotero, Mendeley, Scopus, Embase, Web of Science), BibTeX, PubMed/MEDLINE (.nbib), CSV or Excel. Import each database search as a separate file so the PRISMA diagram can count sources.</p>
     <form id="imf"><label>File(s)</label><input type="file" name="file" multiple required accept=".ris,.bib,.bibtex,.nbib,.txt,.csv,.tsv,.enw,.xlsx">
+    <p class="small" style="margin:6px 0 0">Google Scholar? Search it in the free <b>Publish or Perish</b> app and export RIS or CSV. <a href="#" id="gsfill">Fill in the source for Google Scholar</a> · <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md#96-google-scholar-with-publish-or-perish" target="_blank" rel="noopener">how to</a></p>
     <label>Source name</label><input name="source_name" placeholder="e.g. MEDLINE (Ovid), Embase, CENTRAL">
     <label>Source type (PRISMA)</label><select name="source_type"><option value="database">Database</option><option value="register">Register (e.g. ClinicalTrials.gov)</option><option value="other">Other (citation searching, websites…)</option></select>
     <div class="row" style="margin-top:14px"><button class="primary">Import</button><span id="imst" class="muted"></span></div></form></div>
@@ -453,6 +454,7 @@ async function viewImport() {
     <td>${isOwner() ? `<button class="danger small" data-del="${i.id}">Delete</button>` : ""}</td></tr>`).join("")}</table>
     <p><a href="#/p/${S.project.id}/duplicates">Next: remove duplicates ›</a></p>` : `<p class="muted">Nothing imported yet.</p>`}<div id="absnote"></div></div></div>`;
   bindSearchPanel(viewImport);
+  $("#gsfill").onclick = (e) => { e.preventDefault(); const f = $("#imf"); f.source_name.value = "Google Scholar (via Publish or Perish)"; f.source_type.value = "other"; f.source_name.focus(); };
   renderAbstractNote($("#absnote"), viewImport, true);
   if (isOwner()) bindMovePanel();
   $("#imf").onsubmit = async (e) => {

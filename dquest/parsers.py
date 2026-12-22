@@ -241,7 +241,7 @@ CSV_ALIASES = {
     "pages": ["pages", "page"],
     "doi": ["doi", "di"],
     "pmid": ["pmid", "pubmed id"],
-    "url": ["url", "link"],
+    "url": ["url", "link", "articleurl"],
     "keywords": ["keywords", "author keywords", "index keywords", "de"],
 }
 
@@ -260,6 +260,9 @@ def parse_csv(text: str) -> list:
             if a in headers:
                 colmap[field] = headers[a]
                 break
+    # Publish or Perish (Google Scholar and other searches): authors are comma-separated ("J Smith, A Jones"),
+    # pages come as StartPage / EndPage
+    pop = "gsrank" in headers or ("articleurl" in headers and "cites" in headers)
     out = []
     for r in reader:
         rec = _empty()
@@ -268,6 +271,14 @@ def parse_csv(text: str) -> list:
         if not (rec["title"] or rec["doi"]):
             continue
         rec["_row"] = {(k or "").strip().lower(): (v or "").strip() for k, v in r.items() if isinstance(v, str)}
+        if pop:
+            sp, ep = rec["_row"].get("startpage", ""), rec["_row"].get("endpage", "")
+            if sp and not rec["pages"]:
+                rec["pages"] = sp + (f"-{ep}" if ep and ep != sp else "")
+            authors = [a.strip() for a in rec["authors"].split(",") if a.strip() and a.strip() != "…"]
+            keywords = []
+            out.append(_finish(rec, authors, keywords))
+            continue
         authors = re.split(r";|\s+and\s+", rec["authors"]) if rec["authors"] else []
         keywords = re.split(r";", rec["keywords"]) if rec["keywords"] else []
         out.append(_finish(rec, authors, keywords))

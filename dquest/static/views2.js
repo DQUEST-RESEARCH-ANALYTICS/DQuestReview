@@ -410,7 +410,7 @@ async function viewMap() {
 function searchPanelHTML() {
   return `<div class="panel"><h2>Search a database</h2>
     <p class="muted small">Run the search here and import the results directly. The exact query and date are stored with the import for your search-strategy reporting (PRISMA item 7).</p>
-    <form id="sq"><label>Source</label><select name="source"><option value="pubmed">PubMed (MEDLINE)</option><option value="openalex">OpenAlex</option></select>
+    <form id="sq"><label>Source</label><select name="source"><option value="pubmed">PubMed (MEDLINE)</option><option value="openalex">OpenAlex</option><option value="semanticscholar">Semantic Scholar</option><option value="crossref">Crossref</option></select>
     <label>Query <span class="hint" id="qhint">PubMed syntax, e.g. ("low back pain"[MeSH] OR "back pain"[tiab]) AND exercise[tiab] AND randomized controlled trial[pt]</span></label>
     <textarea name="query" rows="4" required></textarea>
     <div class="grid g2"><div><label>Import at most</label><input name="max_records" type="number" value="5000" min="1" max="20000"></div>
@@ -419,10 +419,15 @@ function searchPanelHTML() {
 }
 function bindSearchPanel(reload) {
   const f = $("#sq");
+  const HINTS = {
+    pubmed: ['PubMed syntax, e.g. ("low back pain"[MeSH] OR "back pain"[tiab]) AND exercise[tiab]', "PubMed", 5000],
+    openalex: ["Free text (searches titles, abstracts and full text), or an OpenAlex filter such as title_and_abstract.search:(exercise AND \"back pain\"),publication_year:>2014", "OpenAlex", 5000],
+    semanticscholar: ['Titles and abstracts. + means AND, | means OR, - excludes, "quotes" for phrases, * for word endings, ( ) to group. Filters after " | ", e.g. ("back pain" | lumbago) + exercise* | year=2015- & publicationTypes=JournalArticle', "Semantic Scholar", 5000],
+    crossref: ["Plain words, ranked by relevance (no Boolean). Filters after \" | \", e.g. exercise chronic low back pain | from-pub-date:2015,type:journal-article. Import the top few hundred.", "Crossref", 300],
+  };
   f.source.onchange = () => {
-    $("#qhint").textContent = f.source.value === "pubmed" ? 'PubMed syntax, e.g. ("low back pain"[MeSH] OR "back pain"[tiab]) AND exercise[tiab]'
-      : "Free text (searches titles, abstracts and full text), or an OpenAlex filter such as title_and_abstract.search:(exercise AND \"back pain\"),publication_year:>2014";
-    f.source_name.placeholder = f.source.value === "pubmed" ? "PubMed" : "OpenAlex";
+    const [hint, name, max] = HINTS[f.source.value];
+    $("#qhint").textContent = hint; f.source_name.placeholder = name; f.max_records.value = max;
   };
   const body = () => ({ source: f.source.value, query: f.query.value, max_records: +f.max_records.value, source_name: f.source_name.value });
   $("#sqc").onclick = async () => {
@@ -484,6 +489,7 @@ function accountPanel(me, desk) {
       <label>Display name</label><input name="display_name" value="${esc(me.display_name)}">
       <label>Contact email for literature databases <span class="hint">optional; sent only to PubMed, OpenAlex and Unpaywall as their "polite use" contact, and enables Unpaywall PDF lookups</span></label><input name="contact_email" value="${esc(me.contact_email)}" placeholder="you@university.edu">
       <label>OpenAlex API key <span class="hint">optional and free; needed only to import more than 10,000 OpenAlex records ${me.openalex_key_set ? "· a key is saved" : ""}</span></label><input name="openalex_key" type="password" placeholder="${me.openalex_key_set ? "•••••• (leave blank to keep)" : ""}">
+      <label>Semantic Scholar API key <span class="hint">optional and free from semanticscholar.org; without one, searches share a busy public limit and can be slow ${me.s2_key_set ? "· a key is saved" : ""}</span></label><input name="s2_key" type="password" placeholder="${me.s2_key_set ? "•••••• (leave blank to keep)" : ""}">
       <label>New password <span class="hint">${desk.desktop && me.username === "owner" ? "set one to sign in from other computers when sharing on the network (username: owner)" : "leave blank to keep; you stay signed in here and are signed out everywhere else"}</span></label><input name="password" type="password" autocomplete="new-password">
       ${me.needs_current_password ? `<div id="curpw" class="hidden"><label>Current password <span class="hint">needed to set a new one</span></label><input name="current_password" type="password" autocomplete="current-password"></div>` : ""}
       <div class="row" style="margin-top:12px"><button class="primary">Save account</button>
@@ -522,6 +528,7 @@ function bindAccountPanel() {
     const f = Object.fromEntries(new FormData(e.target));
     if (!f.password) { delete f.password; delete f.current_password; }
     if (!f.openalex_key) delete f.openalex_key;
+    if (!f.s2_key) delete f.s2_key;
     await api("PUT", "/api/me/settings", f);
     S.user.display_name = f.display_name; localStorage.setItem("dq_user", JSON.stringify(S.user));
     toast("Account saved"); route();
