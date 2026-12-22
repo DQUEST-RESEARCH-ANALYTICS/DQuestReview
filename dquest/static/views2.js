@@ -1,5 +1,4 @@
-// SPDX-License-Identifier: AGPL-3.0-or-later
-// Copyright (C) 2026 Data Quest Consults Ltd
+// Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 /* DQuestReview: protocol, reporting, GRADE, meta-analysis, evidence map, search, stopping, settings. */
 "use strict";
 

@@ -285,10 +285,7 @@ You are then alerted if the site is down, the database fails, the disk fills up 
 - **Something broke after an update.** `journalctl -u dquest -n 50` shows the error. Database backups are in `/srv/dquest/backups`.
 - **Privacy.** Your review data now lives on a rented server. Check this is acceptable for your institution if you hold unpublished or sensitive material.
 
-## Licence note for people running their own server
+## Licence note
 
-DQuestReview is licensed under the GNU AGPL v3 (see `LICENSE`). Running it unchanged for your team
-needs nothing further. If you **change the code** and let other people use your changed version over
-the network, the AGPL requires you to offer them its source code: point the **Source code** link in
-`dquest/static/index.html` to where your version's source can be downloaded, and give your version
-a different name and logo (the DQuestReview name and logo are not covered by the licence).
+DQuestReview is proprietary software (see `LICENSE`). Running it on your organisation's own server
+needs written permission from DQuest: email info@dquestanalytics.com.

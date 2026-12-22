@@ -1,5 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Data Quest Consults Ltd
+# Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 """Parsers for common reference export formats: RIS, BibTeX, PubMed/MEDLINE (.nbib), CSV.
 
 Every parser returns a list of dicts with the keys in FIELDS.

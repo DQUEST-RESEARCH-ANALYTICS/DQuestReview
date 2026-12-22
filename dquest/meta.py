@@ -1,5 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Data Quest Consults Ltd
+# Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 """Meta-analysis engine (inverse-variance, fixed and random effects).
 
 Effect sizes follow the conventions of R's metafor/meta and Stata's meta suite so results can be

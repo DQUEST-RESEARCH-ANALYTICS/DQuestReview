@@ -1,5 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Data Quest Consults Ltd
+# Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 """Qualitative evidence synthesis: codebook, coded excerpts, framework matrix and GRADE-CERQual.
 
 The workflow follows thematic synthesis (Thomas & Harden 2008) and framework synthesis:

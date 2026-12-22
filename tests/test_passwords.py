@@ -1,5 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Data Quest Consults Ltd
+# Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 """Password hashing: Argon2id for new passwords, older PBKDF2 hashes upgraded at sign-in."""
 import hashlib
 import time

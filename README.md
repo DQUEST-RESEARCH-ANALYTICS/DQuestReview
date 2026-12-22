@@ -170,29 +170,19 @@ GitHub Actions runs them on every push and pull request; the Windows installer i
 
 ## Licence
 
-DQuestReview is free and open-source software, licensed under the
-**GNU Affero General Public License, version 3 or (at your option) any later version**
-(`AGPL-3.0-or-later`). The full text is in [`LICENSE`](LICENSE).
+DQuestReview is proprietary software. All rights reserved; the terms are in [`LICENSE`](LICENSE).
+During the beta you may download and use the released app, or run it unchanged from source,
+free of charge for your own reviews.
+Copying, changing, redistributing or hosting the software or its source code needs written
+permission from DQuest.
 
-In plain terms (the licence text is what counts):
+Licensing enquiries, including running DQuestReview on your organisation's own server:
+info@dquestanalytics.com.
 
-- You may use DQuestReview for any purpose, including commercial work, and study, change and share it.
-- If you share a copy, changed or not, you must share it under the same licence, with its source code.
-- If you change DQuestReview and let other people use your changed version **over a network**
-  (for example as a hosted website), you must offer those users the source code of your version.
-  The **Source code** link in the app's top bar does this; point it to your own source if you change the code.
-- There is no warranty.
+## Feedback
 
-Organisations that cannot use AGPL software can ask about a commercial licence: info@dquestanalytics.com.
-
-## Contributing
-
-Bug reports, ideas, testing, documentation and code are all welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
-Code contributions need a one-time agreement to the [Contributor Licence Agreement](CLA.md), which lets
-DQuest keep offering both the open-source and commercial licences. You keep the copyright in your work.
+Bug reports and ideas are welcome: open an issue on GitHub or email info@dquestanalytics.com.
 
 Copyright (C) 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research & Analytics.
 
-**Name and logo.** The licence covers the code, not the brand. "DQuestReview", "DQuest" and the
-DQuest logo belong to Data Quest Consults Ltd. If you publish a modified version, give it a different
-name and logo, so users can tell it apart from the official releases.
+**Name and logo.** "DQuestReview", "DQuest" and the DQuest logo belong to Data Quest Consults Ltd.

@@ -1,5 +1,4 @@
-# SPDX-License-Identifier: AGPL-3.0-or-later
-# Copyright (C) 2026 Data Quest Consults Ltd
+# Copyright (C) 2026 Data Quest Consults Ltd. All rights reserved.
 """The desktop app's automatic sign-in must never be reachable through a tunnel or proxy."""
 import sys
 import time
