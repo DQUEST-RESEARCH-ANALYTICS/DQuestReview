@@ -155,7 +155,7 @@ REVIEW_TYPES = {
         "framework": "PICO",
         "reporting": "PRISMA 2020",
         "modules": {"rob": "required", "grade": "required", "meta": "optional", "map": "optional", "qual": "optional"},
-        "rob_tools": ["rob2", "robins_i", "nos_cohort", "quadas2", "casp_qual"],
+        "rob_tools": ["rob2", "robins_i", "nos_cohort", "quadas2", "casp_qual", "mmat_mixed"],
         "unit": "studies",
         "reviewers": 2,
         "guidance": [
@@ -248,7 +248,7 @@ REVIEW_TYPES = {
         "framework": "PICo",
         "reporting": "ENTREQ",
         "modules": {"rob": "required", "grade": "off", "meta": "off", "map": "optional", "qual": "required"},
-        "rob_tools": ["casp_qual"],
+        "rob_tools": ["casp_qual", "mmat_qual", "mmat_mixed"],
         "unit": "studies",
         "reviewers": 2,
         "guidance": [
@@ -265,7 +265,7 @@ REVIEW_TYPES = {
         "framework": "PICO",
         "reporting": "PRISMA 2020",
         "modules": {"rob": "optional", "grade": "optional", "meta": "optional", "map": "optional", "qual": "optional"},
-        "rob_tools": ["casp_qual", "rob2", "robins_i", "nos_cohort"],
+        "rob_tools": ["casp_qual", "rob2", "robins_i", "nos_cohort", "mmat_mixed"],
         "unit": "studies",
         "reviewers": 2,
         "guidance": [

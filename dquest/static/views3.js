@@ -176,7 +176,7 @@ function drawSide() {
   const sugg = `<button class="small" id="rvsugg" title="Find words that separate records you included from records you excluded">💡 Suggest terms</button><div id="rvsuggest"></div>`;
   const years = Object.keys(F.year).map(Number).sort((a, b) => a - b);
   const active = Object.keys(f).filter((k) => !["stage", "sort", "q"].includes(k)).length;
-  $("#rvside").innerHTML = `<div class="seg">${[["ta", "Title/abstract"], ["ft", "Full text"]].map(([k, l]) => `<button class="${stage === k ? "on" : ""}" data-stage="${k}">${l}</button>`).join("")}</div>
+  $("#rvside").innerHTML = `<button class="small rv-filtbtn" id="rvfilt">${$("#rvside").classList.contains("open") ? "Hide filters" : `Filters${active ? ` (${active})` : ""}`}</button><div class="seg">${[["ta", "Title/abstract"], ["ft", "Full text"]].map(([k, l]) => `<button class="${stage === k ? "on" : ""}" data-stage="${k}">${l}</button>`).join("")}</div>
     ${active ? `<a href="#" id="rvclear" class="small">Clear ${active} filter${active > 1 ? "s" : ""}</a>` : ""}
     ${sec("My decisions", mine)}
     ${sec(stage === "ta" ? "Record status" : "Full-text status", stat(stage === "ta" ? "ta" : "ft"))}
@@ -187,6 +187,7 @@ function drawSide() {
     ${stage === "ft" ? sec("PDF", fct("has_pdf", "1", "PDF attached", F.has_pdf["1"] || 0) + fct("has_pdf", "0", "No PDF", F.has_pdf["0"] || 0)) : ""}
     ${sec("Journals", F.journal.map(([j, n]) => fct("journal", j, esc(j), n)).join(""), !!f.journal)}
     ${sec("Keywords", F.keyword.map(([k, n]) => fct("keyword", k, esc(k), n)).join(""), !!f.keyword)}`;
+  $("#rvfilt").onclick = () => { $("#rvside").classList.toggle("open"); drawSide(); };
   $$(".fct", $("#rvside")).forEach((a) => (a.onclick = (e) => { e.preventDefault(); const k = a.dataset.k, v = a.dataset.v; setF(k, String(f[k] ?? "") === v ? "" : v); }));
   $$("[data-stage]").forEach((b) => (b.onclick = () => setF("stage", b.dataset.stage)));
   $("#rvclear") && ($("#rvclear").onclick = (e) => { e.preventDefault(); RV.f = { stage, sort: f.sort, q: f.q }; setF("q", f.q); });
@@ -232,7 +233,11 @@ function drawRows() {
         ${(r.labels || []).length ? `<div class="row" style="gap:4px;margin-top:3px">${r.labels.map((i) => lab[i] ? labelChip(lab[i]) : "").join("")}</div>` : ""}</div>
       <div>${mv ? pill(mv.decision) : `<span class="pill" title="You have not decided">—</span>`}</div></div>`;
   }).join("") : `<p class="muted" style="padding:10px">No records match these filters.</p>`;
-  $$(".rv-row").forEach((row) => (row.onclick = (e) => { if (e.target.matches("input,a")) return; drawDetail(+row.dataset.id); }));
+  $$(".rv-row").forEach((row) => (row.onclick = async (e) => {
+    if (e.target.matches("input,a")) return;
+    await drawDetail(+row.dataset.id);
+    if (window.matchMedia("(max-width: 640px)").matches) $("#rvdet").scrollIntoView({ behavior: "smooth" });
+  }));
   $$("[data-sel]").forEach((c) => (c.onchange = () => { c.checked ? RV.sel.add(+c.dataset.sel) : RV.sel.delete(+c.dataset.sel); drawBulk(); }));
   $("#rvall").checked = RV.items.length > 0 && RV.items.every((r) => RV.sel.has(r.id));
 }
@@ -248,6 +253,8 @@ function drawBulk() {
       <select id="bulkreason" style="max-width:200px"><option value="">${stage === "ft" ? "Reason (required to exclude)" : "Reason (optional)"}</option>${S.project.exclusion_reasons.map((x) => `<option>${esc(x)}</option>`).join("")}</select></div>
     <div class="row small" style="margin-top:6px"><select id="bulklabel" style="max-width:200px"><option value="">Label…</option>${S.labels.map((l) => `<option value="${l.id}">${esc(l.name)}</option>`).join("")}</select>
       <button class="small" id="bladd">Add label</button><button class="small" id="blrm">Remove label</button></div>
+    ${isOwner() ? `<div class="row small" style="margin-top:6px"><span class="muted">Final decision (owner):</span>
+      <button class="small inc" data-final="include">Include</button><button class="small exc" data-final="exclude">Exclude</button><button class="small" data-final="clear">Clear</button></div>` : ""}
     <p class="muted small" style="margin:6px 0 0">Bulk decisions are recorded as your own votes; other reviewers still screen these records independently.</p></div>`;
   $("#selall") && ($("#selall").onclick = (e) => { e.preventDefault(); RV.ids.forEach((i) => RV.sel.add(i)); drawRows(); drawBulk(); });
   $("#selnone").onclick = (e) => { e.preventDefault(); RV.sel.clear(); drawRows(); drawBulk(); };
@@ -259,6 +266,12 @@ function drawBulk() {
     run({ action: "vote", decision: d, reason: d === "exclude" ? reason : "", stage }, `Marked ${d}`);
   }));
   const lab = (action) => { const id = $("#bulklabel").value; if (!id) { toast("Choose a label"); return; } run({ action, label_id: +id }, action === "label_add" ? "Label added" : "Label removed"); };
+  $$("[data-final]").forEach((b) => (b.onclick = () => {
+    const reason = $("#bulkreason").value, d = b.dataset.final;
+    if (stage === "ft" && d === "exclude" && !reason) { toast("Choose an exclusion reason"); return; }
+    if (!confirm(d === "clear" ? `Clear the final decision on ${n} records?` : `Set the final decision “${d}” for ${n} records? It overrides reviewers' votes.`)) return;
+    run({ action: "resolve", decision: d, reason: d === "exclude" ? reason : "", stage }, d === "clear" ? "Final decision cleared" : `Final decision ${d}`);
+  }));
   $("#bladd").onclick = () => lab("label_add");
   $("#blrm").onclick = () => lab("label_remove");
 }

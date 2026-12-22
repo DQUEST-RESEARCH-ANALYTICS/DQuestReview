@@ -84,7 +84,8 @@ function projectTabs() {
     ["prisma", m.reporting === "PRISMA-ScR" ? "PRISMA-ScR flow" : "PRISMA flow"], ["reporting", "Reporting checklist"],
     ["export", "Export"], ["settings", "Settings"],
   ];
-  return tabs.filter(([, , mod]) => !mod || (m.modules[mod] || "off") !== "off").map(([k, l, mod]) =>
+  const viewerHidden = ["import", "duplicates", "screen", "fulltext", "conflicts", "settings"];
+  return tabs.filter(([k, , mod]) => (!mod || (m.modules[mod] || "off") !== "off") && !(S.project.my_role === "viewer" && viewerHidden.includes(k))).map(([k, l, mod]) =>
     [k, l + (mod && m.modules[mod] === "optional" ? ' <span class="muted small">(optional)</span>' : "")]);
 }
 
@@ -121,7 +122,7 @@ async function route() {
   if (!S.project || S.project.id !== pid || ["settings", "overview", "protocol"].includes(tab)) {
     try { S.project = await api("GET", `/api/projects/${pid}`); } catch { location.hash = "#/"; return; }
   }
-  $("#crumb").innerHTML = `/ <b>${esc(S.project.name)}</b> <span class="pill">${esc(S.project.method.name)}</span> <span class="muted small">(${S.project.my_role})</span>`;
+  $("#crumb").innerHTML = `/ <b>${esc(S.project.name)}</b> <span class="pill">${esc(S.project.method.name)}</span> <span class="muted small">(${S.project.my_role === "viewer" ? "viewer, read-only" : S.project.my_role})</span>`;
   $("#tabs").classList.remove("hidden");
   $("#tabs").innerHTML = projectTabs().map(([k, l]) => `<a href="#/p/${pid}/${k}" class="${k === tab ? "active" : ""}">${l}</a>`).join("");
   app.innerHTML = `<p class="muted">Loading…</p>`;
@@ -133,6 +134,7 @@ async function route() {
   try { await (views[tab] || viewOverview)(); } catch (e) { console.error(e); }
 }
 const isOwner = () => S.project?.my_role === "owner";
+const isViewer = () => S.project?.my_role === "viewer";
 
 /* ------------------------------------------------------------ auth */
 async function viewAuth() {
@@ -737,13 +739,13 @@ async function viewConflicts() {
 function tlClass(j) {
   const s = (j || "").toLowerCase();
   if (!s) return "na";
-  if (/^(low|yes|★★?|good|high quality)$/.test(s) || s === "★") return "low";
+  if (/^(low|yes|★★?|good|high quality|all criteria met)$/.test(s) || s === "★") return "low";
   if (/critical/.test(s)) return "crit";
-  if (/^(high|serious|no|no star|poor|low quality)$/.test(s)) return "high";
+  if (/^(high|serious|no|no star|poor|low quality|most criteria not met)$/.test(s)) return "high";
   if (/no information|unclear|can't tell/.test(s)) return "na";
   return "some";
 }
-const domLabel = (d) => (/^D\d+\b/.test(d.name) ? d.name.split(" ")[0] : d.key.toUpperCase());
+const domLabel = (d) => (/^(D\d+|S\d+|\d+\.\d+)\s/.test(d.name) ? d.name.split(" ")[0] : d.key.toUpperCase());
 const tlSym = { low: "+", some: "!", high: "−", crit: "×", na: "?" };
 
 async function viewRob(selected) {
@@ -756,6 +758,7 @@ async function viewRob(selected) {
   app.innerHTML = `<div class="panel"><div class="row"><h2 style="margin:0">Risk of bias</h2><span class="spacer"></span>
     <select id="tpl" style="max-width:380px">${tpls.map((x) => `<option value="${esc(x.key)}" ${x.key === key ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
     ${isOwner() ? `<button id="newtpl">+ Custom tool</button>` : ""}</div>
+    ${t.note ? `<p class="small"><b>Note:</b> ${esc(t.note)}</p>` : ""}
     <p class="muted small">Included studies only. Summary shows the consensus judgment where one exists, otherwise yours. <span class="tl-legend">
     ${["low", "some", "high", "crit", "na"].map((c) => `<span><span class="tl ${c}">${tlSym[c]}</span></span>`).join("")}</span></p>
     ${ov.studies.length ? `<div class="scroll-x"><table><tr><th>Study</th>${t.domains.map((d) => `<th title="${esc(d.name)}">${esc(domLabel(d))}</th>`).join("")}<th>Overall</th><th>Reviewers</th></tr>
@@ -764,7 +767,7 @@ async function viewRob(selected) {
       ${t.domains.map((d) => { const j = a?.answers[d.key]?.judgment; return `<td><span class="tl ${tlClass(j)}" title="${esc(j || "not assessed")}">${tlSym[tlClass(j)]}</span></td>`; }).join("")}
       <td>${a?.overall ? `<span class="tl ${tlClass(a.overall)}" title="${esc(a.overall)}">${tlSym[tlClass(a.overall)]}</span>` : ""}</td><td class="small">${esc(who.join(", "))}</td></tr>`; }).join("")}
     </table></div>
-    <p class="small muted">${t.domains.map((d) => `<b>${esc(domLabel(d))}</b> ${esc(d.name.replace(/^D\d+\s+/, ""))}`).join(" · ")}</p>`
+    <p class="small muted">${t.domains.map((d) => `<b>${esc(domLabel(d))}</b> ${esc(d.name.replace(/^(D\d+|S\d+|\d+\.\d+)\s+/, ""))}`).join(" · ")}</p>`
     : `<p class="muted">No included studies yet — finish full-text screening first.</p>`}</div><div id="robform"></div>`;
   $("#tpl").onchange = () => { S.robTpl = $("#tpl").value; viewRob(); };
   $("#newtpl") && ($("#newtpl").onclick = robTemplateForm);

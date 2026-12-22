@@ -47,7 +47,7 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 - **Find open-access PDFs:** legal open-access copies are found through OpenAlex, and through Unpaywall if you save a contact email, then attached automatically.
 
 **Appraisal, extraction and synthesis**
-- Risk-of-bias templates: RoB 2, ROBINS-I, Newcastle–Ottawa, QUADAS-2 and CASP qualitative, or build your own. Each reviewer assesses independently, then a consensus is recorded.
+- Risk-of-bias templates: RoB 2, ROBINS-I, Newcastle–Ottawa, QUADAS-2, CASP qualitative and the Mixed Methods Appraisal Tool (MMAT 2018, one template per study category), or build your own. Each reviewer assesses independently, then a consensus is recorded.
 - Custom extraction or charting forms, with starter templates per review type. Reviewers extract in duplicate before consensus, and Claude can suggest values.
 - **Charting pack (Claude subscription, no API key):** download a zip with the included studies' PDFs, a CSV template with your field names and study IDs, and a ready-made prompt.
   Run it in Claude Code or claude.ai, then import the filled CSV. Values appear as *✦ to verify* with their quotes and count only after a reviewer checks and saves them.
@@ -164,6 +164,7 @@ GitHub Actions runs them on every push and pull request; the Windows installer i
 - Tricco AC et al. PRISMA-ScR. *Ann Intern Med* 2018;169:467–73.
 - Sterne JAC et al. RoB 2. *BMJ* 2019;366:l4898.
 - Sterne JAC et al. ROBINS-I. *BMJ* 2016;355:i4919.
+- Hong QN et al. The Mixed Methods Appraisal Tool (MMAT) version 2018 for information professionals and researchers. *Educ Inf* 2018;34(4):285–91.
 - Guyatt GH et al. GRADE guidelines. *J Clin Epidemiol* 2011.
 - Viechtbauer W. metafor. *J Stat Softw* 2010;36(3).
 - Callaghan MW, Müller-Hansen F. Statistical stopping criteria for automated screening in systematic reviews. *Syst Rev* 2020;9:273.

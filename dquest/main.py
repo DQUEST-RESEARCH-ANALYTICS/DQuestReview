@@ -43,6 +43,25 @@ SECURITY_HEADERS = {
 }
 
 
+_PROJECT_PATH = re.compile(r"^/api/projects/(\d+)(/|$)")
+
+
+@app.middleware("http")
+async def viewers_read_only(request: Request, call_next):
+    """Viewers (supervisors, examiners, co-authors) can open and export a review but never change it."""
+    m = _PROJECT_PATH.match(request.url.path)
+    if m and request.method not in ("GET", "HEAD", "OPTIONS"):
+        auth = request.headers.get("authorization", "")
+        tok = auth[7:] if auth.lower().startswith("bearer ") else request.query_params.get("token", "")
+        if tok:
+            uid = auth_user_id(tok)
+            if uid is not None:
+                r = db.row("SELECT role FROM members WHERE project_id=? AND user_id=?", (int(m.group(1)), uid))
+                if r and r["role"] == "viewer":
+                    return JSONResponse({"detail": "Viewers can read and export this review but not change it."}, 403)
+    return await call_next(request)
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -101,6 +120,14 @@ def _needs_rehash(stored: str) -> bool:
 
 # Checked when a username does not exist, so a missing account takes as long to refuse as a wrong password.
 _DUMMY_HASH = _argon.hash(secrets.token_urlsafe(16))
+
+
+def auth_user_id(tok: str):
+    """The user id a session token belongs to, or None."""
+    days = limits.session_days()
+    expiry = f" AND created_at > datetime('now', '-{int(days)} days')" if days else ""
+    r = db.row(f"SELECT user_id FROM sessions WHERE token=?{expiry}", (tok,))
+    return r["user_id"] if r else None
 
 
 def current_user(authorization: Optional[str] = Header(None), token: Optional[str] = Query(None)):
@@ -322,11 +349,14 @@ def me(user=Depends(current_user)):
 
 
 # ======================================================================= status logic
-def stage_status(votes: list, required: int, final: Optional[str], stage: str) -> str:
+def stage_status(votes: list, required: int, final: Optional[str], stage: str, rule: str = "owner") -> str:
     """Decision status of one record at one stage.
 
     Title/abstract: include and maybe both count as 'send to full text'; any
     split between that and exclude is a conflict. Full text: maybe is a conflict.
+
+    rule "majority" (three or more reviewers per record): once every required vote is in, a decision
+    more than half the reviewers made stands; a tie, or a majority for maybe at full text, goes to the owner.
     """
     if final in ("include", "exclude"):
         return final
@@ -334,11 +364,19 @@ def stage_status(votes: list, required: int, final: Optional[str], stage: str) -
         return "unscreened"
     decs = [v["decision"] for v in votes]
     if stage == "ta":
-        cls = {"exclude" if d == "exclude" else "include" for d in decs}
+        labels = ["exclude" if d == "exclude" else "include" for d in decs]
     else:
-        cls = {"maybe" if d == "maybe" else d for d in decs}
-        if "maybe" in cls:
-            return "conflict"
+        labels = list(decs)
+    if rule == "majority" and required >= 3:
+        if len(votes) < required:
+            return "in_progress"
+        top, n = Counter(labels).most_common(1)[0]
+        if n * 2 > len(labels) and top != "maybe":
+            return top
+        return "conflict"
+    cls = set(labels)
+    if stage == "ft" and "maybe" in cls:
+        return "conflict"
     if len(cls) > 1:
         return "conflict"
     if len(votes) < required:
@@ -349,7 +387,7 @@ def stage_status(votes: list, required: int, final: Optional[str], stage: str) -
 def effective_reviewers(p: dict) -> int:
     """Reviewers needed per record: the project setting, capped at the number of team members, so a solo
     reviewer is never left waiting for a second vote that cannot come. Adding a teammate restores dual screening."""
-    team = db.row("SELECT COUNT(*) AS n FROM members WHERE project_id=?", (p["id"],))["n"]
+    team = db.row("SELECT COUNT(*) AS n FROM members WHERE project_id=? AND role<>'viewer'", (p["id"],))["n"]
     return max(1, min(int(p["reviewers_required"] or 1), team or 1))
 
 
@@ -362,12 +400,13 @@ def project_state(p: dict) -> dict:
     for v in votes:
         by_ref[v["ref_id"]][v["stage"]].append(v)
     req = effective_reviewers(p)
+    rule = p.get("conflict_rule") or "owner"
     out = {}
     for r in refs:
         vv = by_ref[r["id"]]
-        r["ta_status"] = stage_status(vv["ta"], req, r["ta_final"], "ta")
+        r["ta_status"] = stage_status(vv["ta"], req, r["ta_final"], "ta", rule)
         if r["ta_status"] == "include":
-            r["ft_status"] = stage_status(vv["ft"], req, r["ft_final"], "ft")
+            r["ft_status"] = stage_status(vv["ft"], req, r["ft_final"], "ft", rule)
         else:
             r["ft_status"] = None
         r["_votes"] = vv
@@ -416,6 +455,7 @@ class ProjectIn(BaseModel):
     review_type: Optional[str] = None
     framework: Optional[dict] = None
     registration: Optional[str] = None
+    conflict_rule: Optional[str] = None   # owner | majority
 
 
 def _project_out(p):
@@ -493,6 +533,8 @@ def update_project(pid: int, body: ProjectIn, user=Depends(current_user)):
         data["blind"] = int(data["blind"])
     if "reviewers_required" in data:
         data["reviewers_required"] = max(1, min(5, int(data["reviewers_required"])))
+    if "conflict_rule" in data and data["conflict_rule"] not in ("owner", "majority"):
+        raise HTTPException(400, "Conflict rule must be owner or majority")
     for k, v in data.items():
         db.execute(f"UPDATE projects SET {k}=? WHERE id=?", (v, pid))
     return {"ok": True}
@@ -517,7 +559,7 @@ def delete_project(pid: int, user=Depends(current_user)):
 
 class MemberIn(BaseModel):
     username: str
-    role: str = "reviewer"
+    role: str = "reviewer"     # owner | reviewer | viewer (read-only)
 
 
 @app.post("/api/projects/{pid}/members")
@@ -526,7 +568,7 @@ def add_member(pid: int, body: MemberIn, user=Depends(current_user)):
     u = db.row("SELECT id FROM users WHERE username=?", (body.username.strip().lower(),))
     if not u:
         raise HTTPException(404, "No user with that username — ask them to register first")
-    role = "owner" if body.role == "owner" else "reviewer"
+    role = body.role if body.role in ("owner", "reviewer", "viewer") else "reviewer"
     db.execute("INSERT INTO members(project_id, user_id, role) VALUES (?,?,?) "
                "ON CONFLICT(project_id, user_id) DO UPDATE SET role=excluded.role", (pid, u["id"], role))
     return {"ok": True}

@@ -1039,7 +1039,7 @@ def ref_labels_set(pid: int, rid: int, body: RefLabelsIn, user=Depends(cu)):
 
 class BulkIn(BaseModel):
     ref_ids: list
-    action: str                 # label_add | label_remove | vote
+    action: str                 # label_add | label_remove | vote | resolve (owners: final decision)
     label_id: Optional[int] = None
     decision: Optional[str] = None
     reason: str = ""
@@ -1075,6 +1075,21 @@ def refs_bulk(pid: int, body: BulkIn, user=Depends(cu)):
                          "ON CONFLICT(ref_id, user_id, stage) DO UPDATE SET decision=excluded.decision, reason=excluded.reason, "
                          "created_at=CURRENT_TIMESTAMP",
                          [(i, user["id"], body.stage, body.decision, body.reason.strip()) for i in ids])
+    elif body.action == "resolve":
+        M.require_owner(p)
+        if body.stage not in ("ta", "ft") or body.decision not in ("include", "exclude", "clear"):
+            raise HTTPException(400, "Invalid stage or decision")
+        dec = None if body.decision == "clear" else body.decision
+        if body.stage == "ta":
+            conn.executemany("UPDATE refs SET ta_final=? WHERE id=?", [(dec, i) for i in ids])
+        else:
+            state = M.project_state(p)
+            if any(state.get(i, {}).get("ta_status") != "include" for i in ids):
+                raise HTTPException(400, "Some records have not passed title/abstract screening")
+            if dec == "exclude" and not body.reason.strip():
+                raise HTTPException(400, "Full-text exclusions need a reason (used in the flow diagram)")
+            conn.executemany("UPDATE refs SET ft_final=?, ft_final_reason=? WHERE id=?",
+                             [(dec, body.reason.strip() or None if dec == "exclude" else None, i) for i in ids])
     else:
         raise HTTPException(400, "Unknown action")
     conn.commit()

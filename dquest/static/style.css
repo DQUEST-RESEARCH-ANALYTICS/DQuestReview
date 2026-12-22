@@ -162,3 +162,31 @@ blockquote.author { border-left-color: var(--muted); font-style: italic; }
   .q-studies, .q-form { position: static; max-height: none; }
 }
 .q-g4 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* Phones: screening and reading on a small screen */
+.rv-filtbtn { display: none; }
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .topbar { flex-wrap: wrap; gap: 4px 10px; padding: 8px 12px; }
+  .topbar #crumb { order: 5; flex-basis: 100%; font-size: .9rem; }
+  .topbar #userbox { font-size: .9rem; }
+  main { padding: 12px 10px 96px; }
+  .panel { padding: 12px; border-radius: 8px; }
+  .tabs { padding: 0 6px; }
+  kbd { display: none; }
+  .screen-card .title { font-size: 1.15rem; }
+  .decide { padding: 10px 0 calc(6px + env(safe-area-inset-bottom)); }
+  .decide button { min-height: 46px; flex: 1 1 30%; font-size: 1rem; }
+  .decide .row { flex-wrap: wrap; }
+  .decide select, .decide input { min-height: 42px; }
+  .rv-rows { max-height: 46vh; }
+  .rv-row { padding: 10px 6px; }
+  .rv-row input[type=checkbox] { width: 22px; height: 22px; }
+  .rv-filtbtn { display: inline-block; width: 100%; }
+  .rv-side:not(.open) > :not(.rv-filtbtn) { display: none; }
+  .bulkbar button { min-height: 40px; }
+  .g2 { grid-template-columns: minmax(0, 1fr); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  table { font-size: .88rem; }
+  .pdf { height: 70vh; }
+}

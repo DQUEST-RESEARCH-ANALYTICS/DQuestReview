@@ -31,7 +31,7 @@ async function viewProtocol() {
       <dl class="kv"><dt>Question framework</dt><dd>${esc(m.framework)}</dd><dt>Reporting guideline</dt><dd>${esc(m.reporting)}</dd>
       <dt>Unit of inclusion</dt><dd>${esc(m.unit)}</dd>
       ${Object.entries(m.modules).map(([k, v]) => `<dt>${{ rob: "Critical appraisal", grade: "GRADE certainty", meta: "Meta-analysis", map: "Evidence map", qual: "Qualitative synthesis" }[k] || k}</dt><dd><span class="pill ${v === "required" ? "include" : v === "off" ? "exclude" : "maybe"}">${v}</span></dd>`).join("")}
-      <dt>Suggested appraisal tools</dt><dd>${m.rob_tools.length ? esc(m.rob_tools.map((t) => ({ rob2: "RoB 2", robins_i: "ROBINS-I", nos_cohort: "Newcastle–Ottawa", quadas2: "QUADAS-2", casp_qual: "CASP qualitative" }[t] || t)).join(", ")) : "Custom tool (e.g. AMSTAR 2)"}</dd></dl>
+      <dt>Suggested appraisal tools</dt><dd>${m.rob_tools.length ? esc(m.rob_tools.map((t) => ({ rob2: "RoB 2", robins_i: "ROBINS-I", nos_cohort: "Newcastle–Ottawa", quadas2: "QUADAS-2", casp_qual: "CASP qualitative", mmat_qual: "MMAT (qualitative)", mmat_rct: "MMAT (RCT)", mmat_nrs: "MMAT (non-randomised)", mmat_desc: "MMAT (descriptive)", mmat_mixed: "MMAT (mixed methods)" }[t] || t)).join(", ")) : "Custom tool (e.g. AMSTAR 2)"}</dd></dl>
       <h3 style="margin-top:14px">Exclusion reasons</h3><p class="small">${p.exclusion_reasons.map(esc).join(" · ")}</p>
       <p class="muted small">Based on ${esc(m.framework)}. ${own ? `Edit, add (e.g. a wrong analytical approach) or reorder them in <a href="#/p/${p.id}/settings">Settings</a>; full-text reasons appear word for word in the flow diagram.` : ""}</p>
       <h3 style="margin-top:14px">Standards applied</h3><ul class="small">${m.guidance.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
@@ -563,13 +563,14 @@ async function viewSettings() {
     <label>Highlight: exclusion terms</label><input name="highlight_exclude" value="${esc(p.highlight_exclude)}" ${dis}>
     <label>Exclusion reasons <span class="hint">one per line; keys 1–9 select them while screening</span></label><textarea name="exclusion_reasons" rows="7" ${dis}>${esc(p.exclusion_reasons.join("\n"))}</textarea>
     <div class="grid g2"><div><label>Reviewers per record</label><select name="reviewers_required" ${dis}>${[1, 2, 3].map((n) => `<option ${p.reviewers_required === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label>Disagreements</label><select name="conflict_rule" ${dis}><option value="owner" ${p.conflict_rule !== "majority" ? "selected" : ""}>The owner resolves every disagreement</option><option value="majority" ${p.conflict_rule === "majority" ? "selected" : ""}>Majority decides (3 or more reviewers); ties go to the owner</option></select></div>
     <div><label>Blind mode</label><select name="blind" ${dis}><option value="1" ${p.blind ? "selected" : ""}>On: reviewers can't see each other's decisions</option><option value="0" ${!p.blind ? "selected" : ""}>Off: decisions visible to all</option></select></div></div>
     ${own ? `<div class="row" style="margin-top:14px"><button class="primary">Save</button></div>` : ""}</form></div>
     ${accountPanel(me, desk)}</div>
     <div><div class="panel"><h2>Team</h2><table>${p.members.map((m) => `<tr><td>${esc(m.display_name)} <span class="muted small">@${esc(m.username)}</span></td><td>${pill(m.role)}</td>
       <td>${own && m.id !== S.user.id ? `<button class="small danger" data-rm="${m.id}">Remove</button>` : ""}</td></tr>`).join("")}</table>
       ${own ? `<form id="mf" class="row" style="margin-top:10px"><input name="username" placeholder="Username of a registered user" required>
-      <select name="role" style="max-width:130px"><option value="reviewer">Reviewer</option><option value="owner">Owner</option></select><button>Add</button></form>
+      <select name="role" style="max-width:130px"><option value="reviewer">Reviewer</option><option value="viewer">Viewer (read-only)</option><option value="owner">Owner</option></select><button>Add</button></form>
       <p class="muted small">Teammates create their own account on the sign-in page${desk.desktop ? " (they open the network address below in their browser)" : ""}, then you add them here. Owners resolve conflicts, set consensus and edit forms.</p>` : ""}</div>
       ${desk.desktop && desk.local ? `<div class="panel"><h2>Share on your network</h2>
         <p class="small">Let teammates on the same office or home network screen in this review from their own browser, using this computer's database.</p>
