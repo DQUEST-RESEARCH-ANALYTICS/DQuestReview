@@ -108,6 +108,14 @@ async function route() {
     S.project = null; $("#tabs").classList.add("hidden"); $("#crumb").textContent = "";
     return viewRecovery(parts[0], parts[1] || "");
   }
+  if (parts[0] === "sso" && parts[1]) {   // back from the organisation's sign-in page with a one-time code
+    history.replaceState(null, "", "#/");
+    try {
+      const d = await api("POST", "/api/sso/exchange", { code: parts[1] });
+      S.token = d.token; S.user = d.user; localStorage.setItem("dq_token", S.token); localStorage.setItem("dq_user", JSON.stringify(S.user));
+    } catch {}
+    return route();
+  }
   if (!S.token) { $("#tabs").classList.add("hidden"); $("#crumb").textContent = ""; return viewAuth(); }
   if (!S.ai) S.ai = await api("GET", "/api/ai/status").catch(() => ({ llm_available: false }));
   if (parts[0] === "account") {
@@ -160,6 +168,7 @@ async function viewAuth() {
       <div class="row" style="margin-top:14px"><button class="primary" id="go">Sign in</button>
       ${mode === "closed" ? "" : `<a href="#" id="sw" class="small">Create an account</a>`}</div>
       ${reg0.password_reset ? `<p class="small" id="fp" style="margin:10px 0 0"><a href="#/forgot">Forgot your password?</a></p>` : ""}
+      ${reg0.sso?.enabled ? `<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><a class="btn" href="/api/sso/start" style="display:block;text-align:center">Sign in with ${esc(reg0.sso.name)}</a></div>` : ""}
       ${mode === "closed" ? `<p class="muted small">New accounts are switched off on this site. Ask the administrator.</p>`
         : mode === "invite" ? `<p class="muted small">New accounts need an invite code from the administrator.</p>` : ""}
     </form>${legal ? `<p class="muted small" style="text-align:center;margin:14px 0 0">${reg0.privacy_url ? `<a href="${esc(reg0.privacy_url)}" target="_blank" rel="noopener">Privacy</a>` : ""}${reg0.terms_url && reg0.privacy_url ? " · " : ""}${reg0.terms_url ? `<a href="${esc(reg0.terms_url)}" target="_blank" rel="noopener">Terms</a>` : ""}</p>` : ""}</div>`;
@@ -188,6 +197,8 @@ async function viewAuth() {
     location.hash = "#/";
     route();
   };
+  const ssoErr = (location.hash.match(/[?&]sso_error=([^&]+)/) || [])[1];
+  if (ssoErr) { history.replaceState(null, "", "#/login"); $("#f").insertAdjacentHTML("beforebegin", `<div class="ai-box small" style="margin-bottom:12px">${esc(decodeURIComponent(ssoErr))}</div>`); }
   const note = sessionStorage.getItem("dq_note");
   if (note) { sessionStorage.removeItem("dq_note"); $("#f").insertAdjacentHTML("beforebegin", `<div class="ai-box small" style="margin-bottom:12px">${esc(note)}</div>`); }
 }

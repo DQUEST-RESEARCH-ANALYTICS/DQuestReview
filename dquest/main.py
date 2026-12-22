@@ -52,9 +52,10 @@ async def viewers_read_only(request: Request, call_next):
     m = _PROJECT_PATH.match(request.url.path)
     if m and request.method not in ("GET", "HEAD", "OPTIONS"):
         auth = request.headers.get("authorization", "")
-        tok = auth[7:] if auth.lower().startswith("bearer ") else request.query_params.get("token", "")
+        header = auth.lower().startswith("bearer ")
+        tok = auth[7:] if header else request.query_params.get("token", "")
         if tok:
-            uid = auth_user_id(tok)
+            uid = auth_user_id(tok, header)
             p = db.row("SELECT id, org_id FROM projects WHERE id=?", (int(m.group(1)),)) if uid is not None else None
             if p:
                 if project_role(p, uid) == "viewer":
@@ -122,8 +123,11 @@ def _needs_rehash(stored: str) -> bool:
 _DUMMY_HASH = _argon.hash(secrets.token_urlsafe(16))
 
 
-def auth_user_id(tok: str):
-    """The user id a session token belongs to, or None."""
+def auth_user_id(tok: str, from_header: bool = True):
+    """The user id a session token (or, sent in the Authorization header, an API key) belongs to, or None."""
+    if tok.startswith("dqk_"):
+        from . import access
+        return access.user_for_key(tok) if from_header else None
     days = limits.session_days()
     expiry = f" AND created_at > datetime('now', '-{int(days)} days')" if days else ""
     r = db.row(f"SELECT user_id FROM sessions WHERE token=?{expiry}", (tok,))
@@ -136,6 +140,12 @@ def current_user(authorization: Optional[str] = Header(None), token: Optional[st
         tok = authorization[7:]
     if not tok:
         raise HTTPException(401, "Not signed in")
+    if tok.startswith("dqk_"):          # an API key: accepted only in the Authorization header, never in a URL
+        from . import access
+        uid = access.user_for_key(tok) if authorization and tok == authorization[7:] else None
+        if uid is None:
+            raise HTTPException(401, "Invalid API key")
+        return db.row("SELECT id, username, display_name FROM users WHERE id=?", (uid,))
     days = limits.session_days()
     expiry = f" AND s.created_at > datetime('now', '-{int(days)} days')" if days else ""
     u = db.row("SELECT u.id, u.username, u.display_name FROM sessions s JOIN users u ON u.id=s.user_id "
@@ -237,7 +247,8 @@ def client_ip(request: Optional[Request]) -> str:
 
 @app.get("/api/registration")
 def registration_info():
-    return {"mode": registration_mode(), "password_reset": recovery.enabled(), **limits.legal_links()}
+    from . import access
+    return {"mode": registration_mode(), "password_reset": recovery.enabled(), "sso": access.sso_info(), **limits.legal_links()}
 
 
 @app.get("/api/health")
@@ -1631,8 +1642,10 @@ from .api2 import router as _router2  # noqa: E402
 from .qual import router as _router_qual  # noqa: E402
 from . import recovery  # noqa: E402
 from .orgs import router as _router_orgs  # noqa: E402
+from .access import router as _router_access  # noqa: E402
 
 app.include_router(_router2)
+app.include_router(_router_access)
 app.include_router(_router_orgs)
 app.include_router(_router_qual)
 app.include_router(recovery.router)

@@ -75,3 +75,27 @@ async function renderReviewOrg(el) {
     toast("Saved"); S.project = null; route();
   });
 }
+
+/* Personal API keys for scripts that use the REST API (documented at /docs). */
+async function renderApiKeys(el) {
+  const keys = await api("GET", "/api/me/api-keys");
+  el.innerHTML = `<h2>API keys</h2>
+    <p class="small">Scripts and other tools can use DQuestReview's API with a key, sent as <code>Authorization: Bearer &lt;key&gt;</code>.
+      A key can do everything you can, so keep it secret. <a href="/docs" target="_blank" rel="noopener">API reference</a></p>
+    ${keys.length ? `<table>${keys.map((k) => `<tr><td><b>${esc(k.name)}</b><br><span class="muted small"><code>${esc(k.prefix)}…</code> · created ${esc(k.created_at.slice(0, 10))}${k.last_used_at ? ` · last used ${esc(k.last_used_at.slice(0, 10))}` : " · never used"}</span></td>
+      <td><button class="small danger" data-revoke="${k.id}">Revoke</button></td></tr>`).join("")}</table>` : ""}
+    <form id="newkey" class="row" style="margin-top:10px"><input name="name" placeholder="What is it for? e.g. R analysis script" maxlength="80"><button>Create key</button></form>
+    <div id="keyshow"></div>`;
+  $("#newkey", el).onsubmit = async (e) => {
+    e.preventDefault();
+    const k = await api("POST", "/api/me/api-keys", Object.fromEntries(new FormData(e.target)));
+    await renderApiKeys(el);
+    $("#keyshow", el).innerHTML = `<div class="ai-box small" style="margin-top:10px">Copy this key now. It is shown only once:<br><code style="word-break:break-all">${esc(k.key)}</code>
+      <div class="row" style="margin-top:6px"><button class="small" id="cpkey">Copy</button></div></div>`;
+    $("#cpkey", el).onclick = async () => { try { await navigator.clipboard.writeText(k.key); toast("Key copied"); } catch { prompt("Copy this key:", k.key); } };
+  };
+  $$("[data-revoke]", el).forEach((b) => (b.onclick = async () => {
+    if (!confirm("Revoke this key? Scripts using it will stop working.")) return;
+    await api("DELETE", `/api/me/api-keys/${b.dataset.revoke}`); renderApiKeys(el);
+  }));
+}

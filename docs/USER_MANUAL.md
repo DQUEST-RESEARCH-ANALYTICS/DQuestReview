@@ -70,7 +70,7 @@ DQuestReview takes you through the whole evidence-synthesis process in one place
 | Screen titles and abstracts | **Title/abstract** or **Records** | Include, exclude or "maybe" each record, alone or with blind co-reviewers |
 | Resolve disagreements | **Conflicts** | The owner makes the final decision where reviewers disagree |
 | Screen full texts | **Full text** | Attach PDFs (or find open-access ones), include or exclude with a reason |
-| Appraise | **Risk of bias** / **Critical appraisal** | Judge each included study with RoB 2, ROBINS-I, Newcastle–Ottawa, QUADAS-2, CASP or your own tool |
+| Appraise | **Risk of bias** / **Critical appraisal** | Judge each included study with RoB 2, ROBINS-I, Newcastle–Ottawa, QUADAS-2, CASP, MMAT or your own tool |
 | Extract | **Data extraction** / **Data charting** | Fill in a form for each included study, by hand or with Claude's help |
 | Synthesise | **Meta-analysis**, **GRADE**, **Evidence map** | Pool results, rate certainty, map the evidence and gaps |
 | Report | **PRISMA flow**, **Reporting checklist**, **Export** | Download the flow diagram, track the checklist and export everything |
@@ -171,20 +171,21 @@ On a narrow screen the tab bar scrolls sideways.
 - **Light and dark mode** follow your Windows setting automatically.
 
 <a id="roles-owner-and-reviewer"></a>
-### 4.4 Roles: owner and reviewer
+### 4.4 Roles: owner, reviewer and viewer
 
-| Action | Owner | Reviewer |
-|---|---|---|
-| Screen, vote, appraise, extract | ✓ | ✓ |
-| Create labels and tick them on records | ✓ | ✓ |
-| Edit protocol, criteria, highlight terms, exclusion reasons | ✓ | – |
-| Add highlight terms by selecting text | ✓ | – |
-| Add or remove team members | ✓ | – |
-| Resolve conflicts, save consensus appraisal or extraction | ✓ | – |
-| Edit the extraction form, create custom appraisal tools | ✓ | – |
-| Rename or delete labels, delete imports, delete the review | ✓ | – |
+| Action | Owner | Reviewer | Viewer |
+|---|---|---|---|
+| Open the review, read records, PRISMA, appraisals and syntheses, export | ✓ | ✓ | ✓ |
+| Screen, vote, appraise, extract | ✓ | ✓ | – |
+| Create labels and tick them on records | ✓ | ✓ | – |
+| Edit protocol, criteria, highlight terms, exclusion reasons | ✓ | – | – |
+| Add highlight terms by selecting text | ✓ | – | – |
+| Add or remove team members | ✓ | – | – |
+| Resolve conflicts, set final decisions in bulk, save consensus appraisal or extraction | ✓ | – | – |
+| Edit the extraction form, create custom appraisal tools | ✓ | – | – |
+| Rename or delete labels, delete imports, delete the review | ✓ | – | – |
 
-The person who creates a review is its owner. A review can have several owners.
+The person who creates a review is its owner. A review can have several owners. **Viewers** (for example a supervisor, an examiner or a funder) can read and export everything but change nothing, and they are not counted as reviewers. If the review belongs to an organisation, the organisation's admins are owners of it (see [8.8](#88-organisations)).
 
 ---
 
@@ -298,10 +299,13 @@ Do this before you start screening. It is the last tab in the row.
    - Keep `Full text not retrievable`. It is counted as "Reports not retrieved" in PRISMA.
 4. **Reviewers per record**: 1, 2 or 3. This is how many independent votes each record needs before it gets a status.
    - With **2**, each record needs two reviewers' votes. If you are the only team member, DQuestReview uses your vote alone (see [11.3](#113-working-alone-when-two-reviewers-are-required)).
-5. **Blind mode**:
+5. **Disagreements** (when reviewers disagree):
+   - **The owner resolves every disagreement** (default). Every disagreement goes to the Conflicts tab.
+   - **Majority decides (3 or more reviewers)**. With 3 reviewers per record, a decision backed by more than half of the votes stands once all votes are in (for example 2 Include, 1 Exclude → include). A tie, or a majority for Maybe at full text, still goes to the Conflicts tab for the owner. With 1 or 2 reviewers per record this setting has no effect.
+6. **Blind mode**:
    - **On: reviewers can't see each other's decisions**. Use this for independent dual screening (recommended).
    - **Off: decisions visible to all**.
-6. Click **Save**.
+7. Click **Save**.
 
 You can also add highlight terms while screening by selecting text. See [12.6](#126-adding-highlight-terms-by-selecting-text-owner-only).
 
@@ -325,7 +329,11 @@ You can also add highlight terms while screening by selecting text. See [12.6](#
 2. If you are the only owner of a review that other people still use, you must first make someone else an owner in **Settings → Team**. The page lists these reviews.
 3. Enter your password, type your username to confirm, and click **Delete my account permanently**. This cannot be undone.
 
-The desktop `owner` account cannot be deleted; to remove everything on the desktop, uninstall the app and delete the data folder (3.3).
+The desktop `owner` account cannot be deleted; to remove everything on the desktop, uninstall the app and delete the data folder (3.3). Reviews that belong to an organisation are never deleted with your account: they stay with the organisation. If you are the only admin of an organisation, make someone else an admin first.
+
+**API keys.** On the account page, **API keys** lets your own scripts (for example in R or Python) use DQuestReview's API: type what the key is for and click **Create key**. Copy the key at once; it is shown only once. Send it with each request as `Authorization: Bearer <key>`. The **API reference** link opens the list of everything the API can do. A key can do everything you can, so keep it secret, and click **Revoke** when you no longer need it.
+
+**Signing in with your organisation's account.** If the site's administrator has set it up, the sign-in page shows **Sign in with …** (for example your university account). The first time, DQuestReview creates your account from your name and email address.
 
 ### 8.3 Team (owner only)
 
@@ -466,6 +474,20 @@ If more than 100 pairs exist, the first 100 are shown. Resolve them to see more.
 
 ---
 
+### 8.8 Organisations
+
+An organisation (a department, school, research centre or company team) owns reviews, so they are not lost when staff or students leave.
+
+1. On the home page, under **Organisations**, type a name and click **Create organisation**. You become its admin.
+2. On the organisation's page, add people by username and choose a role:
+   - **Admin**: adds and removes members and is an owner of every review in the organisation.
+   - **Member**: can move their own reviews into the organisation.
+   - **Viewer**: can open every review in the organisation, read only. Useful for a head of department or a postgraduate coordinator.
+3. To move a review into the organisation, its owner opens the review's **Settings → Organisation**, chooses the organisation and clicks **Save**. Only an organisation admin can move a review out again.
+4. The organisation page shows a **dashboard** of every review: owners, team size, title/abstract screening progress, included studies, open conflicts and the date of the last decision. Members see only the reviews they belong to.
+
+When someone is removed from the organisation (or leaves), they lose access to its reviews. Their past decisions stay. A review left without an owner gets the admin who removed them as its owner. An organisation can be deleted only once it has no reviews.
+
 ## 11. How screening decisions turn into record statuses
 
 Read this once: it explains why records do or do not move to the next stage.
@@ -482,6 +504,8 @@ Each reviewer votes **Include**, **Maybe** or **Exclude**. **Maybe** counts like
 | All required votes in, all Exclude | **exclude** |
 | At least one Include/Maybe **and** at least one Exclude | **conflict** → goes to the Conflicts tab |
 | An owner resolved it | the owner's decision (include or exclude) |
+
+With **Majority decides** (8.1) and 3 or more reviewers per record, a split vote does not become a conflict when more than half of the votes agree: the majority decision stands. A tie is still a conflict.
 
 ### 11.2 Full-text stage
 
@@ -636,7 +660,10 @@ Use this for clear-cut groups. For example, after filtering by the exclusion ter
    2. Click **Include**, **Maybe** or **Exclude**.
    3. If more than 20 records are selected, confirm.
 4. To label: choose a label in **Label…** and click **Add label** or **Remove label**.
-5. **Clear selection** unticks everything.
+5. **Final decision (owner)**: owners can set the final decision for all selected records at once with **Include**, **Exclude** or **Clear**. This overrides the votes, as resolving a conflict does, so use it for clear-cut groups only. At full text, choose a **Reason** before excluding; only records that passed title/abstract screening are changed.
+6. **Clear selection** unticks everything.
+
+On a phone, the filters are folded away: tap **Filters** above the list to show or hide them. Tapping a record scrolls down to its details and decision buttons.
 
 ![Figure 10. Bulk actions: three records ticked, the blue bulk-action box, and Suggest terms results in the filter panel.](images/11_records_bulk.png)
 
@@ -763,6 +790,7 @@ Use the list at the top right:
 | Newcastle–Ottawa (cohort) | Cohort studies |
 | QUADAS-2 | Diagnostic accuracy studies |
 | CASP qualitative | Qualitative studies |
+| MMAT (qualitative, randomised, non-randomised, quantitative descriptive, mixed methods) | Mixed-methods and mixed-studies reviews. Pick the version for each study's design. Answer the two screening questions, then the five criteria for that design: **Yes**, **No** or **Can't tell**. The MMAT authors advise reporting each criterion instead of an overall score, so treat the overall line as a summary only. |
 | **+ Custom tool** (owner) | Any other checklist, e.g. AMSTAR 2 for umbrella reviews, or PROBAST-style items for prediction-model studies |
 
 The table shows one row per study and one column per domain, with a traffic-light symbol: **+** low, **!** some concerns, **−** high, **×** critical, **?** no information.
@@ -1126,7 +1154,7 @@ The review's dashboard:
    1. open it in their browser;
    2. click **Create an account**, then enter a username, password and display name;
    3. tell you their username.
-5. In **Settings → Team**, type their username, choose **Reviewer** (or **Owner**) and click **Add**.
+5. In **Settings → Team**, type their username, choose **Reviewer**, **Viewer (read-only)** or **Owner** and click **Add**.
 6. They now see the review in **Your reviews**.
 
 Keep DQuestReview running on your computer while they work. All data stays in your database.
@@ -1176,6 +1204,10 @@ Good to know:
 - People who come in through the address must sign in. They never get your account, and they see only the reviews you add them to.
 - Use a test review with made-up or published records. For a permanent site, use a server (28.4).
 - The [tester guide](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md) has instructions you can send to testers.
+
+### 28.6 Several reviews in one department
+
+Use an **organisation** (8.8) so the department, not individual staff or students, owns the reviews, and heads of department or coordinators can follow every review's progress on one dashboard.
 
 ---
 
@@ -1329,7 +1361,7 @@ The relevance ranking runs on your computer.
 | **Recall** | The share of all relevant records that have been found |
 | **PRISMA 2020 / PRISMA-ScR** | Reporting guidelines for systematic reviews / scoping reviews |
 | **PICO / PCC / CoCoPop / PICo** | Question frameworks (see section 5) |
-| **RoB 2, ROBINS-I, NOS, QUADAS-2, CASP** | Risk-of-bias and appraisal tools (see section 17) |
+| **RoB 2, ROBINS-I, NOS, QUADAS-2, CASP, MMAT** | Risk-of-bias and appraisal tools (see section 17) |
 | **GRADE** | A system for rating the certainty of evidence |
 | **GRADE-CERQual** | A system for rating confidence in findings from qualitative evidence syntheses |
 | **Code / theme / excerpt** | In qualitative synthesis: a label for an idea, a group of codes, and a coded passage from a study |

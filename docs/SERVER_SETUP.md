@@ -124,6 +124,7 @@ Edit `/etc/dquest/dquest.env` (for example `sudo nano /etc/dquest/dquest.env`), 
 | `DQUEST_PUBLIC_URL=https://...` | The site's address, set by the setup script. Links in emails are built from it. |
 | `DQUEST_HASH_CONCURRENCY=4` | How many sign-ins are checked at the same moment. Each check uses 64 MB of memory for about a tenth of a second, so 4 is right for a 2 GB server. Others wait their turn. |
 | `DQUEST_SMTP_HOST=...` and the other `DQUEST_SMTP_*` / `DQUEST_MAIL_FROM` settings | Turn on password reset by email (next section). |
+| `DQUEST_OIDC_ISSUER=...` and the other `DQUEST_OIDC_*` settings | Let people sign in with their university or company account ([Single sign-on](#single-sign-on)). |
 
 Wrap any value that contains spaces, `<`, `>`, `$`, `&` or quotes in quotes: `"..."` for text such as `DQUEST_MAIL_FROM`, and `'...'` for passwords and keys.
 
@@ -163,6 +164,33 @@ sudo dquest-admin test-email you@example.com
 6. On the site, open **Your account** (click your name), add your email under **Email for password reset**, and confirm it from the email you receive.
 
 Problems sending are written to the app's log (`journalctl -u dquest -n 50`); the person asking for a reset is never told, so the site does not reveal which accounts exist. Requests are limited to 10 an hour from one network address (`DQUEST_MAIL_LIMIT`) and 3 reset emails an hour for one account.
+
+## Single sign-on
+
+People can sign in with their university or company account through any OpenID Connect provider: Microsoft Entra ID (Microsoft 365), Google Workspace, Okta, Keycloak and others.
+
+1. In your provider, register a new web application. Set its redirect (callback) address to your site's address followed by `/api/sso/callback`, for example `https://review.yourdomain.com/api/sso/callback`. Note the **issuer**, **client ID** and **client secret**.
+   - Microsoft Entra ID: **App registrations → New registration**. The issuer is `https://login.microsoftonline.com/<your tenant ID>/v2.0`.
+   - Google Workspace: **Google Cloud console → APIs & Services → Credentials → OAuth client ID** (web application). The issuer is `https://accounts.google.com`.
+2. Add these lines to `/etc/dquest/dquest.env`:
+
+```
+DQUEST_OIDC_ISSUER=https://login.microsoftonline.com/your-tenant-id/v2.0
+DQUEST_OIDC_CLIENT_ID=your-client-id
+DQUEST_OIDC_CLIENT_SECRET='your-client-secret'
+DQUEST_OIDC_NAME="your university account"
+DQUEST_OIDC_DOMAINS=yourdomain.edu
+```
+
+`DQUEST_OIDC_NAME` is shown on the button (**Sign in with your university account**). `DQUEST_OIDC_DOMAINS` (optional, comma-separated) limits sign-in to those email domains; with Google, always set it, or any Google account can sign in. `DQUEST_PUBLIC_URL` must be set.
+
+3. Run `sudo systemctl restart dquest`. The sign-in page now shows the button.
+
+The first time someone signs in this way, DQuestReview creates their account from their name and email address, whatever `DQUEST_REGISTRATION` says, because your provider has already checked who they are. If an existing account has already confirmed the same email address, the two are linked. Username and password sign-in keeps working.
+
+## API
+
+Every action in the app is available through a REST API, listed at `https://<your site>/docs`. People create personal API keys on their account page and send them as `Authorization: Bearer <key>`. Only a hash of each key is stored, keys are never accepted in a web address, and a key has exactly the rights of the person who made it.
 
 ## Backups
 

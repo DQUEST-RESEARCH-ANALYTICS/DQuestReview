@@ -631,6 +631,8 @@ def delete_me(body: DeleteMeIn, user=Depends(cu)):
         M.purge_project(p["id"])
     db.execute("DELETE FROM members WHERE user_id=?", (uid,))
     db.execute("DELETE FROM org_members WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM api_keys WHERE user_id=?", (uid,))
+    db.execute("DELETE FROM sso_identities WHERE user_id=?", (uid,))
     db.execute("DELETE FROM sessions WHERE user_id=?", (uid,))
     db.execute("DELETE FROM email_tokens WHERE user_id=?", (uid,))
     db.execute("DELETE FROM app_settings WHERE key LIKE ?", (f"user:{uid}:%",))

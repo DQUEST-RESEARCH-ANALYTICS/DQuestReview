@@ -68,6 +68,14 @@ Each review type gets its own question framework, reporting guideline, flow-diag
 - Interactive reporting checklist (PRISMA 2020, 42 items; PRISMA-ScR, 22 items; ENTREQ, 21 items) that records where each item is reported.
 - Exports: one Excel workbook with everything, plus CSV/Excel per module and RIS of included studies.
 
+**Teams and organisations**
+- Roles per review: owners, reviewers, and read-only viewers (supervisors, examiners, funders) who are not counted as reviewers.
+- Disagreements: the owner resolves them, or, with 3 or more reviewers per record, the majority decides and only ties go to the owner.
+- Bulk actions in the Records tab: votes, labels and owners' final decisions for many records at once.
+- Organisations own reviews, so a department keeps its reviews when staff or students leave. Admins own every review in the organisation, viewers read them all, and a dashboard shows every review's progress.
+- Single sign-on with any OpenID Connect provider (Microsoft Entra ID, Google Workspace, Okta, Keycloak) and personal API keys for the REST API (listed at `/docs`). See [docs/SERVER_SETUP.md](docs/SERVER_SETUP.md).
+- Works on phones: the layout folds to one column, with large decision buttons.
+
 ## Windows desktop app
 
 Download `DQuestReview-Setup-x.y.z.exe` from the repository's **Releases**, or from the latest **Actions → Windows build** run.

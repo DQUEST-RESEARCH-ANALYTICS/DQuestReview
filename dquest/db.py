@@ -261,6 +261,30 @@ CREATE TABLE IF NOT EXISTS extractions (
     UNIQUE (ref_id, user_id)
 );
 
+-- personal API keys and single sign-on; see access.py (only hashes of keys and states are kept)
+CREATE TABLE IF NOT EXISTS api_keys (
+    id INTEGER PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    key_hash TEXT UNIQUE NOT NULL,
+    prefix TEXT NOT NULL,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    last_used_at TEXT
+);
+CREATE TABLE IF NOT EXISTS sso_states (
+    state_hash TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    data TEXT NOT NULL DEFAULT '{}',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sso_identities (
+    issuer TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issuer, subject)
+);
+
 -- organisations own reviews; see orgs.py
 CREATE TABLE IF NOT EXISTS orgs (
     id INTEGER PRIMARY KEY,

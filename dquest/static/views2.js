@@ -532,7 +532,7 @@ async function viewAccount() {
   const [me, desk, plan] = await Promise.all([api("GET", "/api/me/settings"), api("GET", "/api/desktop").catch(() => ({ desktop: false })),
     api("GET", "/api/me/deletion")]);
   const list = (xs) => `<ul class="small">${xs.map((x) => `<li>${esc(x.name)}</li>`).join("")}</ul>`;
-  app.innerHTML = `<p><a href="#/">‹ All reviews</a></p><div class="grid g2"><div>${accountPanel(me, desk)}</div>
+  app.innerHTML = `<p><a href="#/">‹ All reviews</a></p><div class="grid g2"><div>${accountPanel(me, desk)}<div class="panel" id="apikeys"></div></div>
     <div><div class="panel danger-zone"><h2>Delete my account</h2>
       ${plan.reasons.length ? plan.reasons.map((r) => `<div class="ai-box small">${esc(r)}</div>`).join("")
         + (plan.blocked.length ? `<p class="small">Reviews that need another owner first:</p>${plan.blocked.map((x) => `<div class="small">• <a href="#/p/${x.id}/settings">${esc(x.name)}</a></div>`).join("")}` : "") : `
@@ -545,6 +545,7 @@ async function viewAccount() {
         <div class="row" style="margin-top:12px"><button class="danger">Delete my account permanently</button></div></form>`}
     </div></div></div>`;
   bindAccountPanel();
+  renderApiKeys($("#apikeys"));
   $("#delme") && ($("#delme").onsubmit = async (e) => {
     e.preventDefault();
     if (!confirm("Delete your account permanently?")) return;
