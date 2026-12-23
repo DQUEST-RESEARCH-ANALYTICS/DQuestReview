@@ -180,3 +180,23 @@ def test_every_screen_opens_for_every_review_type(desktop_server, new_page):
             assert page.inner_text("#app").strip(), (t, tab)
     go(page, "#/account")
     assert "Delete my account" in page.inner_text("#app")
+
+
+def test_leaving_a_review_while_it_loads(desktop_server, new_page):
+    """Clicking away while a screen is still loading must not draw the old screen over the new one,
+    or fail because the review it was loading is no longer open."""
+    page = open_app(desktop_server, new_page)
+    pid = page.evaluate("""async (ris) => {
+        const p = await api('POST', '/api/projects', { name: 'Click away' });
+        const fd = new FormData(); fd.append('file', new File([ris], 'search.ris'));
+        await api('POST', `/api/projects/${p.id}/import`, fd, true);
+        return p.id; }""", RIS)
+    slow = lambda route: (page.wait_for_timeout(400), route.continue_())  # noqa: E731
+    page.route("**/api/projects/*/**", slow)
+    for tab in ("records", "rob", "settings", "export", "prisma"):
+        page.evaluate("h => { location.hash = h; }", f"#/p/{pid}/{tab}")
+        page.wait_for_timeout(50)
+        page.evaluate("() => { location.hash = '#/account'; }")
+        page.wait_for_timeout(1500)
+        assert "Delete my account" in page.inner_text("#app"), tab
+    page.unroute("**/api/projects/*/**")

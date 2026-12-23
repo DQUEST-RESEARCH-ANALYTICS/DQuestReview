@@ -25,7 +25,7 @@ function toast(msg, ms = 2600) {
 }
 
 async function api(method, path, body, isForm = false) {
-  const opts = { method, headers: {} };
+  const nav = S.nav, opts = { method, headers: {} };
   if (S.token) opts.headers.Authorization = "Bearer " + S.token;
   if (body !== undefined) {
     if (isForm) opts.body = body;
@@ -34,6 +34,10 @@ async function api(method, path, body, isForm = false) {
   const r = await fetch(path, opts);
   if (r.status === 401 && path !== "/api/login") { logout(true); throw Object.assign(new Error("Signed out"), { shown: true }); }
   const data = r.headers.get("content-type")?.includes("json") ? await r.json() : await r.text();
+  // The person moved to another page while this was loading: the screen that asked for it is gone, so it is
+  // never answered and stops where it is, instead of drawing over the new page or reading the review just left.
+  // Saves and other changes always finish.
+  if (method === "GET" && nav !== S.nav) return new Promise(() => {});
   if (!r.ok) {
     const msg = (data && data.detail) ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : r.statusText;
     toast(msg, 4500);
@@ -93,6 +97,7 @@ window.addEventListener("hashchange", route);
 window.addEventListener("load", route);
 
 async function route() {
+  S.nav = (S.nav || 0) + 1;
   document.onkeydown = null;
   const parts = location.hash.replace(/^#\/?/, "").split("?")[0].split("/");
   $("#userbox").innerHTML = S.user ? `<a href="#/account" title="Your account">${esc(S.user.display_name)}</a> · <a href="#" id="lo">Sign out</a>` : "";
