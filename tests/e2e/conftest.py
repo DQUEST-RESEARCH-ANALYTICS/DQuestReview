@@ -78,12 +78,17 @@ class Server:
             out.append((m["Subject"], m["To"], body))
         return out
 
-    def link_in_last_email(self, to):
-        mails = [m for m in self.emails() if to in m[1]]
-        assert mails, f"no email to {to}"
-        found = re.findall(r"https?://\S+", mails[-1][2])
-        assert found, mails[-1][2]
-        return found[0]
+    def link_in_last_email(self, to, containing=""):
+        """The first link in the newest email to `to` whose link contains `containing`. Emails are sent in the
+        background, so the page can say "check your email" a moment before the message exists: wait for it."""
+        deadline = time.time() + 10
+        while True:
+            links = [l for _, t, body in self.emails() if to in t for l in re.findall(r"https?://\S+", body)[:1]]
+            links = [l for l in links if containing in l]
+            if links:
+                return links[-1]
+            assert time.time() < deadline, f"no email to {to} with a link containing {containing!r}"
+            time.sleep(0.2)
 
     def stop(self):
         if self.proc.poll() is None:

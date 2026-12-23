@@ -71,7 +71,7 @@ def test_sign_up_needs_consent_and_confirms_the_email(web_server, new_page, watc
     expect_toast(page, "Check your email to confirm your address")
 
     # the confirmation link works, and its token does not stay in the address bar
-    link = web_server.link_in_last_email("ada@example.org")
+    link = web_server.link_in_last_email("ada@example.org", "#/verify/")
     page.goto(link)
     page.wait_for_selector("text=Email address confirmed")
     assert page.url.endswith("#/verify")
@@ -92,7 +92,7 @@ def test_sign_up_needs_consent_and_confirms_the_email(web_server, new_page, watc
 def test_forgotten_password_is_reset_by_email(web_server, new_page, watch):
     page = open_site(web_server, new_page, watch)
     sign_up(page, "bola", email="bola@example.org")
-    page.goto(web_server.link_in_last_email("bola@example.org"))
+    page.goto(web_server.link_in_last_email("bola@example.org", "#/verify/"))
     page.wait_for_selector("text=Email address confirmed")
     go(page, "#/")
     sign_out(page)
@@ -101,7 +101,7 @@ def test_forgotten_password_is_reset_by_email(web_server, new_page, watch):
     page.fill("#ff [name=login]", "bola@example.org")
     page.click("#ff button")
     page.wait_for_selector("text=Check your email")
-    link = web_server.link_in_last_email("bola@example.org")
+    link = web_server.link_in_last_email("bola@example.org", "#/reset/")
     assert "#/reset/" in link
 
     page.goto(link)
