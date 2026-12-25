@@ -111,7 +111,7 @@ python run_dquest.py              # desktop mode: opens the browser, no login on
 
 ## Putting it online (server)
 
-The same code runs as a multi-user website with accounts and HTTPS. On an Ubuntu VPS (for example Hostinger KVM):
+The same code runs as a multi-user website with accounts and HTTPS. On an Ubuntu VPS (for example a Contabo Cloud VPS):
 
 ```bash
 git clone https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview.git /opt/dquest

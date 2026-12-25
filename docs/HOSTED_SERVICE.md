@@ -8,9 +8,9 @@ It builds on [SERVER_SETUP.md](SERVER_SETUP.md), which installs the software. Re
 
 | Item | Recommendation |
 |---|---|
-| Server | Hostinger **KVM 2** VPS (2 vCPU, 8 GB RAM, 100 GB disk), **Ubuntu 24.04**, located in the United Kingdom or France |
+| Server | Contabo **Cloud VPS 6** (6 vCPU, 12 GB RAM, 100 GB NVMe), **Ubuntu 24.04**, located in the European Union (Germany) |
 | Domain | Your main domain, with a `review` subdomain for the app |
-| Email | An address for support and privacy requests, e.g. `support@yourdomain.com` (from your Hostinger email plan) |
+| Email | An address for support and privacy requests, e.g. `support@yourdomain.com` (from your email provider) |
 | Pages | A privacy policy and terms of use published on your website |
 
 ## 1. Install DQuestReview on the server
@@ -82,10 +82,10 @@ Do all of these **before** opening sign-up. Step-by-step instructions are in [SE
 - **Encrypted off-server backups:** set up the off-server copy (Backblaze B2 or similar). Every night the database and a mirror of the PDFs are encrypted on the server and uploaded, and kept 14 days, matching the privacy policy. Save the two encryption passwords and `/etc/dquest/rclone.conf` in your password manager.
 - **Backup alerts:** add a healthchecks.io check so you are emailed if a backup fails or does not run.
 - **Practise a restore** every three months with `packaging/server/restore.sh`.
-- **Snapshots:** in hPanel → VPS → Snapshots & Backups, keep the weekly backups on and take a snapshot before every update.
+- **Snapshots:** in my.contabo.com → Snapshots, take a snapshot before every update. Contabo does not include automatic backups, so the encrypted off-server backups above are essential, not optional.
 - **Password reset by email:** set up email sending ([SERVER_SETUP.md, "Email for password resets"](SERVER_SETUP.md#email-for-password-resets)) so people can reset forgotten passwords themselves.
 - **Passwords and browser protection (built in, nothing to set up):** passwords are stored as Argon2id hashes, the current standard; accounts made with older versions are upgraded automatically the next time each person signs in. Every page carries a Content-Security-Policy that only lets the browser run DQuestReview's own scripts, plus headers that stop other sites from framing the app. Servers set up before beta.6 had a Caddy setting that blocked the PDF viewer; `update.sh` fixes it automatically.
-- **Data processing agreements:** accept Hostinger's in your account, and those of your backup storage provider (for example Backblaze) and email provider (for example Brevo). Name both providers in the privacy policy.
+- **Data processing agreements:** accept Contabo's in your customer panel, and those of your backup storage provider (for example Backblaze) and email provider (for example Brevo). Name both providers in the privacy policy.
 - **Updates:** apply new versions with the update script, which backs up first:
 
 ```bash
@@ -114,7 +114,8 @@ journalctl -t dquest-backup -n 30
 
 - [ ] Privacy policy completed, reviewed by a lawyer and published
 - [ ] Terms of use published (acceptable use, no patient-identifiable data, no warranty, how accounts can be closed)
-- [ ] Hostinger data processing agreement accepted
+- [ ] Contabo data processing agreement accepted
+- [ ] Firewall (`ufw`) turned on, and off-server backups tested with a restore
 - [ ] Checked with the Nigeria Data Protection Commission (NDPC) whether DQuest must register as a data controller
 - [ ] Support and privacy email addresses working
 

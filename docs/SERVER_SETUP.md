@@ -4,24 +4,33 @@ This guide puts DQuestReview on a small Linux server so your team can use it fro
 
 ## What you need
 
-- **A VPS (virtual private server) running Ubuntu 24.04 or 22.04.** For example a Hostinger **KVM 1** or **KVM 2** VPS. Ordinary "web hosting" or "WordPress hosting" plans **cannot** run DQuestReview: it is a Python program that runs all the time and keeps a database and PDFs on disk.
+- **A VPS (virtual private server) running Ubuntu 24.04 or 22.04.** For example a Contabo **Cloud VPS 6** (6 vCPU, 12 GB RAM, 100 GB NVMe); any provider's Ubuntu VPS works. Ordinary "web hosting" or "WordPress hosting" plans **cannot** run DQuestReview: it is a Python program that runs all the time and keeps a database and PDFs on disk.
 - **A domain or subdomain** (recommended), for example `review.yourdomain.com`. Without one the site works only over plain HTTP, so passwords are not encrypted.
 - About 15 minutes.
 
 ## Step 1. Create the server
 
-1. Buy the VPS and choose **Ubuntu 24.04** as the operating system.
-2. In the hosting panel, set a root password (or add your SSH key) and note the server's **IP address**.
+1. Buy the VPS and choose **Ubuntu 24.04** as the operating system, with no control panel or apps.
+2. Set a root password (or add your SSH key) and note the server's **IP address**.
+
+On **Contabo** (contabo.com → Cloud VPS):
+
+- Choose **Cloud VPS 6** (or Cloud VPS 4 for a small team), a **European Union (Germany)** region for good speed from Africa and Europe, **100 GB NVMe** storage rather than the larger SSD option, and the **Ubuntu 24.04** image.
+- Skip the paid Auto Backup add-on if you set up the off-server copy in [Backups](#backups), which protects your data better.
+- Contabo emails the IP address and login details when the server is ready. This can take from a few minutes to several hours, and new customers are sometimes asked to verify their identity.
+- Snapshots, reinstalling and the emergency console (VNC) are in the customer panel at **my.contabo.com**.
 
 ## Step 2. Point your domain at the server
 
-In your domain's DNS settings (for a Hostinger domain: hPanel → Domains → DNS / Nameservers), add:
+In your domain's DNS settings, at the company that manages your domain, add:
 
 | Type | Name | Points to | TTL |
 |---|---|---|---|
 | A | `review` (or `@` for the bare domain) | the server's IP address | default |
 
 DNS changes can take from a few minutes to a few hours.
+
+If your DNS is on **Cloudflare**, set this record to **DNS only** (grey cloud), not proxied, so the server can get its HTTPS certificate.
 
 ## Step 3. Connect to the server
 
@@ -32,6 +41,28 @@ ssh root@YOUR_SERVER_IP
 ```
 
 Type `yes` the first time, then the root password. Nothing appears while you type a password; that is normal.
+
+**Turn on the firewall.** Some providers, including Contabo, leave every port open on a new server. Turn on Ubuntu's firewall now; the setup script opens the web ports in it for you. Run the first command before the second, or you will lock yourself out of SSH (if that happens, use your provider's web console, such as Contabo's VNC console):
+
+```bash
+ufw allow OpenSSH
+```
+
+```bash
+ufw enable
+```
+
+**Install security updates and brute-force protection:**
+
+```bash
+apt-get update && apt-get install -y unattended-upgrades fail2ban
+```
+
+```bash
+dpkg-reconfigure -plow unattended-upgrades
+```
+
+Choose **Yes**. `fail2ban` blocks addresses that keep guessing SSH passwords; it works without further setup.
 
 ## Step 4. Download DQuestReview
 
@@ -210,7 +241,7 @@ sudo bash /opt/dquest/packaging/server/backup.sh
 journalctl -t dquest-backup -n 30
 ```
 
-Also keep your provider's snapshots on (Hostinger: hPanel → VPS → Snapshots & Backups), and take one before each update.
+Also take a snapshot with your provider before each update (Contabo: my.contabo.com → Snapshots; Cloud VPS 6 includes two, so delete the oldest to keep one free). Snapshots are kept with the server, so they do not replace the off-server copy.
 
 ### Set up the off-server copy (about 15 minutes, once)
 

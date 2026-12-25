@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DQuestReview server setup for Ubuntu 22.04 / 24.04 (for example a Hostinger VPS).
+# DQuestReview server setup for Ubuntu 22.04 / 24.04 (for example a Contabo Cloud VPS).
 #
 #   git clone https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview.git /opt/dquest
 #   sudo bash /opt/dquest/packaging/server/setup.sh review.example.com
