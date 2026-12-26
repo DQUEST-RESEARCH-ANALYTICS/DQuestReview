@@ -1,6 +1,6 @@
 # Launching the hosted version of DQuestReview
 
-This guide turns a DQuestReview server into a **public online service** at an address such as `https://review.yourdomain.com`, so researchers can sign up and use DQuestReview in their browser with nothing to install.
+This guide turns a DQuestReview server into a **public online service** at an address such as `https://app.dquestreview.com` (DQuestReview's own hosted service), so researchers can sign up and use DQuestReview in their browser with nothing to install.
 
 It builds on [SERVER_SETUP.md](SERVER_SETUP.md), which installs the software. Read that first.
 
@@ -10,15 +10,15 @@ It builds on [SERVER_SETUP.md](SERVER_SETUP.md), which installs the software. Re
 |---|---|
 | Server | Contabo **Cloud VPS 6** (6 vCPU, 12 GB RAM, 100 GB NVMe), **Ubuntu 24.04**, located in the European Union (Germany) |
 | Domain | Your main domain, with a `review` subdomain for the app |
-| Email | An address for support and privacy requests, e.g. `support@yourdomain.com` (from your email provider) |
-| Pages | A privacy policy and terms of use published on your website |
+| Email | Addresses for support and privacy requests: `support@dquestreview.com` and `privacy@dquestreview.com` (Zoho Mail), and `no-reply@dquestreview.com` for automatic emails (sent through Brevo) |
+| Pages | A privacy policy and terms of use published at `dquestreview.com/privacy.html` and `dquestreview.com/terms.html` |
 
 ## 1. Install DQuestReview on the server
 
 Follow [SERVER_SETUP.md](SERVER_SETUP.md) steps 1 to 5 with your subdomain:
 
 ```bash
-sudo bash /opt/dquest/packaging/server/setup.sh review.yourdomain.com
+sudo bash /opt/dquest/packaging/server/setup.sh app.dquestreview.com
 ```
 
 The script sets up HTTPS, invite-only sign-up, sign-ins that expire after 30 days, a 100 MB upload limit, nightly database backups and **30-day server log retention**, and creates the administrator account.
@@ -39,16 +39,23 @@ sudo nano /etc/dquest/dquest.env
 
 Start invite-only with your own students and clients, then open sign-up once things run smoothly.
 
+For password-reset emails, set the sender in the same file (the Brevo SMTP settings are in [SERVER_SETUP.md](SERVER_SETUP.md#password-reset-by-email)):
+
+```
+DQUEST_PUBLIC_URL=https://app.dquestreview.com
+DQUEST_MAIL_FROM="DQuestReview <no-reply@dquestreview.com>"
+```
+
 ## 3. Link your privacy policy and terms
 
 When these are set, the sign-up page shows the links and new users must tick **I agree** before creating an account. The date they agreed is recorded.
 
 ```
-DQUEST_PRIVACY_URL=https://yourdomain.com/privacy.html
-DQUEST_TERMS_URL=https://yourdomain.com/terms.html
+DQUEST_PRIVACY_URL=https://dquestreview.com/privacy.html
+DQUEST_TERMS_URL=https://dquestreview.com/terms.html
 ```
 
-The draft privacy policy is on the `draft/support-privacy` branch (`site/privacy.html`). Fill in its placeholders, have a lawyer review it, and publish it before you open sign-up.
+The privacy policy and terms of service are drafted separately (not in this repository). Have a lawyer review them, then publish them at those two addresses before you open sign-up. The older draft on the `draft/support-privacy` branch is out of date.
 
 ## 4. Set fair-use limits
 
@@ -121,7 +128,7 @@ journalctl -t dquest-backup -n 30
 
 ## 9. Announce it
 
-- On the DQuestReview website, add a **Use online** button next to **Download beta**, pointing to `https://review.yourdomain.com`.
+- On the DQuestReview website, add a **Use online** button next to **Download beta**, pointing to `https://app.dquestreview.com`.
 - Tell testers and course participants.
 
 ## What users can do themselves

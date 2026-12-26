@@ -347,4 +347,4 @@ You are then alerted if the site is down, the database fails, the disk fills up 
 ## Licence note
 
 DQuestReview is proprietary software (see `LICENSE`). Running it on your organisation's own server
-needs written permission from DQuest: email info@dquestanalytics.com.
+needs written permission from DQuest: email info@dquestreview.com.

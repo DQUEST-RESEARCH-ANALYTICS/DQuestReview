@@ -187,11 +187,11 @@ Copying, changing, redistributing or hosting the software or its source code nee
 permission from DQuest.
 
 Licensing enquiries, including running DQuestReview on your organisation's own server:
-info@dquestanalytics.com.
+info@dquestreview.com.
 
 ## Feedback
 
-Bug reports and ideas are welcome: open an issue on GitHub or email info@dquestanalytics.com.
+Bug reports and ideas are welcome: open an issue on GitHub or email support@dquestreview.com.
 
 Copyright (C) 2026 Data Quest Consults Ltd (RC 2024045), trading as DQuest Research & Analytics.
 
