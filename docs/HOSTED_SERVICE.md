@@ -39,7 +39,7 @@ sudo nano /etc/dquest/dquest.env
 
 Start invite-only with your own students and clients, then open sign-up once things run smoothly.
 
-For password-reset emails, set the sender in the same file (the Brevo SMTP settings are in [SERVER_SETUP.md](SERVER_SETUP.md#password-reset-by-email)):
+For password-reset emails, set the sender in the same file (the Brevo SMTP settings are in [SERVER_SETUP.md](SERVER_SETUP.md#email-for-password-resets)):
 
 ```
 DQUEST_PUBLIC_URL=https://app.dquestreview.com
