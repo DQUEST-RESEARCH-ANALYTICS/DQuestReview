@@ -66,9 +66,10 @@ header.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srg
 .nav-links a { color: var(--ink2); text-decoration: none; font-weight: 550; font-size: .95rem; }
 .nav-links a:hover { color: var(--accent); }
 .nav .spacer { flex: 1; }
-.nav .btn { padding: 9px 16px; font-size: .93rem; }
+.nav .btn { padding: 9px 16px; font-size: .93rem; white-space: nowrap; }
+.nav-links a { white-space: nowrap; }
 .menu-btn { display: none; background: none; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--ink); }
-@media (max-width: 860px) {
+@media (max-width: 1120px) {
   .nav-links { display: none; position: absolute; top: 64px; left: 0; right: 0; flex-direction: column; gap: 0; margin: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
   .nav-links a { padding: 14px 16px; border-top: 1px solid var(--line); }
   .nav-links.open { display: flex; }
@@ -186,6 +187,23 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
 .foot nav { display: flex; flex-wrap: wrap; gap: 20px; }
 .foot a { color: var(--ink2); text-decoration: none; font-size: .93rem; }
 .foot a:hover { color: var(--accent); }
+/* training, support, contact */
+.offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+.offer { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.offer .who { display: inline-block; font-size: .78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+.offer p { color: var(--ink2); font-size: .96rem; margin: 0 0 .6em; }
+.offer ul { margin: 0; padding-left: 1.1em; color: var(--ink2); font-size: .93rem; }
+.book { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px; margin-top: 28px; box-shadow: var(--shadow); }
+.book form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; margin-top: 16px; }
+.book label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; color: var(--ink); }
+.book .full { grid-column: 1 / -1; }
+.book input, .book select, .book textarea { font: inherit; font-weight: 400; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; }
+.book input:focus, .book select:focus, .book textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.book button { font: inherit; cursor: pointer; }
+.note { background: var(--warn-bg); border-radius: 12px; padding: 14px 18px; color: var(--ink2); font-size: .92rem; margin-top: 22px; }
+.contacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
+.contacts .card a.mail { font-weight: 650; word-break: break-all; }
+@media (max-width: 860px) { .offers, .contacts, .book form { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
 </style>
 </head>
@@ -198,13 +216,14 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
       DQuestReview
     </a>
     <nav class="nav-links" id="navlinks">
-      <a href="#workflow">How it works</a>
       <a href="#features">Features</a>
-      <a href="#data">Your data</a>
       <a href="#pricing">Pricing</a>
+      <a href="#training">Training</a>
+      <a href="#support">Support us</a>
       <a href="#faq">FAQ</a>
       <a href="https://app.dquestreview.com">Use online</a>
       <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md">Manual</a>
+      <a href="#contact">Contact</a>
     </nav>
     <span class="spacer"></span>
     <a class="btn btn-primary btn-desktop" href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases">Download beta</a>
@@ -486,7 +505,80 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
         </div>
       </div>
     </div>
-    <p class="center small muted" style="margin-top:18px">Need DQuestReview on your own server? Self-hosted licences start at 2,000 a year plus setup. Contact us through the feedback link below.</p>
+    <p class="center small muted" style="margin-top:18px">Need DQuestReview on your own server? Self-hosted licences start at 2,000 a year plus setup. <a href="#contact">Contact us</a>.</p>
+  </div>
+</section>
+
+<!-- TRAINING -->
+<section id="training">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Training</span>
+      <h2>Learn to run better reviews, faster</h2>
+      <p class="lead">Live training from DQuest Research &amp; Analytics, for individuals and whole teams. We teach the review methods as well as the software, using your own topics and examples.</p>
+    </div>
+    <div class="offers">
+      <div class="offer"><span class="who">Individuals and students</span><h3>Getting started workshop</h3>
+        <p>A hands-on online session that takes you from a search to a PRISMA flow diagram.</p>
+        <ul><li>Importing, de-duplicating and screening</li><li>Working with co-reviewers and resolving conflicts</li><li>Using the AI suggestions responsibly</li></ul></div>
+      <div class="offer"><span class="who">Researchers</span><h3>Systematic review methods course</h3>
+        <p>A multi-session course on running a systematic, scoping or qualitative review from protocol to report, with a certificate of completion.</p>
+        <ul><li>Protocols, search strategies and screening</li><li>Appraisal, extraction, meta-analysis and GRADE</li><li>Qualitative synthesis and reporting to PRISMA</li></ul></div>
+      <div class="offer"><span class="who">Organisations</span><h3>Team onboarding</h3>
+        <p>For universities, research units, NGOs and agencies adopting DQuestReview.</p>
+        <ul><li>Setting up your organisation, roles and reviews</li><li>A workshop for your staff or students, online or in person</li><li>Guidance written around your own review process</li></ul></div>
+      <div class="offer"><span class="who">Review teams</span><h3>Review support sessions</h3>
+        <p>One-to-one or team sessions while your review is under way.</p>
+        <ul><li>Help with a review you are running now</li><li>Checking methods before you submit</li><li>Booked by the hour or as a package</li></ul></div>
+    </div>
+    <div class="book" id="book">
+      <h3 style="margin:0">Book a training session</h3>
+      <p class="small muted" style="margin:6px 0 0">Tell us what you need and we will reply with dates and a quote. Sending opens your email app with your answers filled in. You can also write to <a href="mailto:info@dquestreview.com?subject=Training%20enquiry">info@dquestreview.com</a>.</p>
+      <form id="bookform">
+        <label>Your name<input name="name" required autocomplete="name"></label>
+        <label>Your email<input name="email" type="email" required autocomplete="email"></label>
+        <label>Organisation (optional)<input name="org" autocomplete="organization"></label>
+        <label>Training you are interested in
+          <select name="type">
+            <option>Getting started workshop</option>
+            <option>Systematic review methods course</option>
+            <option>Team onboarding</option>
+            <option>Review support sessions</option>
+            <option>Not sure yet</option>
+          </select></label>
+        <label>Number of participants<input name="people" type="number" min="1" value="1"></label>
+        <label>Format
+          <select name="format"><option>Online</option><option>In person</option><option>Either</option></select></label>
+        <label class="full">Preferred dates, and anything else we should know<textarea name="msg" rows="4" placeholder="For example: the review topic, your experience with systematic reviews, or a deadline."></textarea></label>
+        <div class="full"><button type="submit" class="btn btn-primary">Send booking request</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- SUPPORT -->
+<section id="support" class="alt">
+  <div class="wrap split" style="align-items:start">
+    <div>
+      <span class="eyebrow">Support DQuestReview</span>
+      <h2>Help keep it free for researchers</h2>
+      <p class="lead">DQuestReview is free during the beta. Running the online service, testing the software and supporting users all cost money. If DQuestReview helps your work, you can help it continue.</p>
+      <ul class="ticks">
+        <li><b>Hosting:</b> the server for the online version, its backups and its domain.</li>
+        <li><b>Code signing:</b> a certificate so Windows trusts the installer.</li>
+        <li><b>Validation:</b> testing the screening model and meta-analysis against published benchmarks.</li>
+        <li><b>Support and documentation:</b> answering questions, fixing problems and keeping the manual up to date.</li>
+      </ul>
+    </div>
+    <div class="modes">
+      <div class="mode"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+        <div><h3>Individuals</h3><p>Make a one-off or regular contribution. Online giving is being set up: until then, <a href="mailto:info@dquestreview.com?subject=Contributing%20to%20DQuestReview">email us</a> and we will send the details.</p></div></div>
+      <div class="mode"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6M3 21h18"/></svg></div>
+        <div><h3>Institutions and funders</h3><p>Sponsor the online service for your researchers, fund a feature your team needs, or support a validation study. <a href="mailto:info@dquestreview.com?subject=Sponsoring%20DQuestReview">Contact us</a>.</p></div></div>
+      <div class="mode"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10M7 12h6M5 4h14a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-6l-4 3v-3H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg></div>
+        <div><h3>Free ways to help</h3><p>Cite DQuestReview in your methods section, <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">report problems</a>, test new versions and tell your colleagues.</p></div></div>
+      <div class="note"><b>Please note.</b> DQuestReview is developed by Data Quest Consults Ltd (RC 2024045), a private limited company registered in Nigeria and trading as DQuest Research &amp; Analytics. Contributions are paid to the company. They are not donations to a charity and may not be tax-deductible where you live. They are voluntary, and do not buy features, priority support or any say in how your reviews are conducted or reported.</div>
+    </div>
   </div>
 </section>
 
@@ -506,7 +598,7 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
       <details><summary>Do I need Windows?</summary><p>No. The online version works in any browser on Windows, Mac, Linux or a tablet. The installer is for Windows 10 and 11.</p></details>
       <details><summary>Windows says "Windows protected your PC". Is that safe?</summary><p>The beta installer is not yet signed with a paid certificate, so Windows shows this warning for new programs. Click <b>More info</b>, then <b>Run anyway</b>. Download only from our GitHub releases page. If your computer blocks unsigned programs, use the online version instead.</p></details>
       <details><summary>Can I import from my databases?</summary><p>Yes: RIS (Scopus, Web of Science, Embase, CINAHL, EBSCO, Ovid, EndNote, Zotero, Mendeley), BibTeX, PubMed (NBIB) and CSV. You can also search PubMed and OpenAlex directly inside the app.</p></details>
-      <details><summary>How do I give feedback or report a problem?</summary><p>Open an issue on <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">GitHub</a>, or contact whoever invited you to the beta. The <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md">tester guide</a> lists what to try and what to tell us.</p></details>
+      <details><summary>How do I give feedback or report a problem?</summary><p>Open an issue on <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">GitHub</a>, email <a href="mailto:support@dquestreview.com">support@dquestreview.com</a>, or contact whoever invited you to the beta. The <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md">tester guide</a> lists what to try and what to tell us.</p></details>
     </div>
   </div>
 </section>
@@ -528,6 +620,23 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
 
 </main>
 
+<!-- CONTACT -->
+<section id="contact" class="alt">
+  <div class="wrap">
+    <div class="center">
+      <span class="eyebrow">Contact</span>
+      <h2>Get in touch</h2>
+      <p class="lead">We usually reply within two working days.</p>
+    </div>
+    <div class="contacts">
+      <div class="card"><h3>General enquiries</h3><p>Training, institutional plans, partnerships, sponsorship and press.</p><p style="margin-top:10px"><a class="mail" href="mailto:info@dquestreview.com">info@dquestreview.com</a></p></div>
+      <div class="card"><h3>Help and accounts</h3><p>Questions about using DQuestReview, invitations to the online version, and problems with your account.</p><p style="margin-top:10px"><a class="mail" href="mailto:support@dquestreview.com">support@dquestreview.com</a></p></div>
+      <div class="card"><h3>Bugs and ideas</h3><p>Report a problem or suggest a feature on GitHub, where you can follow its progress.</p><p style="margin-top:10px"><a class="mail" href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">Open the feedback page</a></p></div>
+    </div>
+    <p class="center small muted" style="margin-top:22px">DQuestReview is a product of Data Quest Consults Ltd (RC 2024045), trading as DQuest Research &amp; Analytics, Nigeria.</p>
+  </div>
+</section>
+
 <footer>
   <div class="wrap foot">
     <div>
@@ -543,6 +652,9 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
       <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/SERVER_SETUP.md">Server setup</a>
       <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases">Downloads</a>
       <a href="https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues">Feedback</a>
+      <a href="#training">Training</a>
+      <a href="#support">Support us</a>
+      <a href="#contact">Contact</a>
     </nav>
   </div>
 </footer>
@@ -560,6 +672,15 @@ footer { padding: 40px 0 56px; border-top: 1px solid var(--line); margin-top: 84
   ["towners", "iseats", "iacad"].forEach((id) => document.getElementById(id).addEventListener("input", seatCalc));
   seatCalc();
   // mobile menu
+  const bf = document.getElementById("bookform");
+  if (bf) bf.addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(bf), g = k => (f.get(k) || "").toString().trim();
+    const body = ["Name: " + g("name"), "Email: " + g("email"), "Organisation: " + (g("org") || "-"),
+      "Training: " + g("type"), "Participants: " + g("people"), "Format: " + g("format"), "", g("msg")].join("\n");
+    location.href = "mailto:info@dquestreview.com?subject=" + encodeURIComponent("Training booking: " + g("type"))
+      + "&body=" + encodeURIComponent(body);
+  });
   const mb = document.getElementById("menubtn"), nl = document.getElementById("navlinks");
   mb.addEventListener("click", () => { const o = nl.classList.toggle("open"); mb.setAttribute("aria-expanded", o); });
   nl.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { nl.classList.remove("open"); mb.setAttribute("aria-expanded", "false"); }));
