@@ -295,7 +295,8 @@ def test_bulk_ai_charting_with_stub(client, monkeypatch):
         if not st["job"]["running"]:
             break
         time.sleep(0.05)
-    assert st["done"] == 2 and st["job"]["failed"] == [] and st["with_pdf"] == 1
+    assert st["job"]["failed"] == [], st["job"]
+    assert st["done"] == 2 and st["with_pdf"] == 1, st["job"]
     by_ref = {i["ref_id"]: i for i in st["items"]}
     assert by_ref[refs[0]["id"]]["source"] == "PDF" and by_ref[refs[1]["id"]]["source"] == "abstract"
     assert list(by_ref[refs[0]["id"]]["data"].values())[0]["evidence"].startswith("p.3")

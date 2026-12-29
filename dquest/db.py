@@ -301,6 +301,8 @@ CREATE TABLE IF NOT EXISTS org_members (
 """
 
 _local = threading.local()
+_init_lock = threading.Lock()
+_initialized = set()   # database paths whose schema and migrations have run in this process
 
 
 def db_path() -> Path:
@@ -312,12 +314,19 @@ def get_conn() -> sqlite3.Connection:
     conn = getattr(_local, "conn", None)
     if conn is None or getattr(_local, "path", None) != path:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(path, check_same_thread=False)
+        # Each thread has its own connection. Wait up to 30 s for another writer instead of failing
+        # with "database is locked", and set up the schema once per process: several threads
+        # opening their first connection at the same moment must not all run it concurrently.
+        conn = sqlite3.connect(path, check_same_thread=False, timeout=30)
         conn.row_factory = sqlite3.Row
+        conn.execute("PRAGMA busy_timeout = 30000")
         conn.execute("PRAGMA foreign_keys = ON")
-        conn.execute("PRAGMA journal_mode = WAL")
-        conn.executescript(SCHEMA)
-        _migrate(conn)
+        with _init_lock:
+            if path not in _initialized:
+                conn.execute("PRAGMA journal_mode = WAL")
+                conn.executescript(SCHEMA)
+                _migrate(conn)
+                _initialized.add(path)
         _local.conn = conn
         _local.path = path
     return conn
