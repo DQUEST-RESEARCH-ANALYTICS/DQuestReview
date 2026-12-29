@@ -1,11 +1,12 @@
 name: Website
 
-# Publishes the product website in site/ to GitHub Pages.
+# Publishes the product website in site/ to GitHub Pages, with the user manual
+# built as a PDF (site/downloads/DQuestReview-User-Manual.pdf) from docs/USER_MANUAL.md.
 # One-time setup: repository Settings → Pages → Build and deployment → Source: "GitHub Actions".
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "docs/USER_MANUAL.md", "docs/images/**", "packaging/manual/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +26,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Build the PDF user manual
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq pandoc fonts-liberation >/dev/null
+          packaging/manual/build_pdf.sh site/downloads/DQuestReview-User-Manual.pdf
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

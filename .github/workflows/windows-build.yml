@@ -163,6 +163,10 @@ jobs:
           elseif ($code -eq 0) { Write-Output "Defender: no threats found" }
           else { Write-Output "Defender scan could not run (exit code $code)" }
           exit 0
+      - name: Copy the installer under a fixed name
+        # The website's download button points at releases/latest/download/DQuestReview-Setup.exe,
+        # so every release carries a copy of the installer with this name.
+        run: Copy-Item (Get-ChildItem dist\DQuestReview-Setup-*.exe).FullName dist\DQuestReview-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: DQuestReview-windows
@@ -173,12 +177,16 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          # Betas are published as full releases so that "latest" (used by the website's
+          # direct download link) points at them; the version number still says "beta".
+          prerelease: false
+          make_latest: true
           body: |
-            **Download `DQuestReview-Setup-${{ steps.v.outputs.version }}.exe` below and run it** (Windows 10 or 11).
+            **Download `DQuestReview-Setup-${{ steps.v.outputs.version }}.exe` below and run it** (Windows 10 or 11). `DQuestReview-Setup.exe` is the same file under a fixed name, used by the download button on https://dquestreview.com.
             Testers: please read the [tester guide](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/TESTER_GUIDE.md) first.
             Full instructions: [user manual](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/blob/main/docs/USER_MANUAL.md).
             The portable zip runs without installing: unzip it and start `DQuestReview.exe`.
           files: |
             dist/DQuestReview-Setup-*.exe
+            dist/DQuestReview-Setup.exe
             dist/DQuestReview-*-windows-portable.zip

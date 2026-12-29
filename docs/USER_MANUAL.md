@@ -86,9 +86,8 @@ Two principles run through the software:
 
 ### 3.1 Installing on Windows
 
-1. Open the DQuestReview GitHub page and click **Releases** (right-hand side).
-   - If there is no release yet, click **Actions → Windows build**, open the newest run with a green tick, scroll to **Artifacts** and download the Windows file.
-2. Download `DQuestReview-Setup-x.y.z.exe` (x.y.z is the version number).
+1. Go to **https://dquestreview.com** and click **Download for Windows**. The installer, `DQuestReview-Setup.exe`, downloads straight away. (Earlier versions, and the portable zip, are on the [releases page](https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/releases).)
+2. Open your **Downloads** folder.
 3. Double-click the downloaded file.
 4. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**. This appears because the installer is not signed with a paid certificate.
 5. Follow the installer: click **Next**, choose whether to add a desktop shortcut, then click **Install** and **Finish**.
