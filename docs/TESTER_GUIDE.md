@@ -2,10 +2,10 @@
 
 Thank you for testing DQuestReview, software for systematic reviews, scoping reviews and meta-analyses. This beta is for trying the software and telling us what works, what is confusing and what is missing. About 1–2 hours of use gives us very useful feedback.
 
-You will test in one of two ways. The person who invited you will tell you which.
+You can test in one of two ways:
 
 - **A. On your own computer (Windows app).** You install DQuestReview and work alone.
-- **B. In your browser (online).** You get a web address and an invite link. Nothing to install, and you can screen together with other testers.
+- **B. In your browser (online), at https://app.dquestreview.com.** You get an invite link. Nothing to install, it works on Windows, Mac, Linux, a tablet or a phone, and you can screen together with other testers. **This is the easiest way to start.**
 
 ---
 
@@ -24,19 +24,22 @@ You will test in one of two ways. The person who invited you will tell you which
 
 Your test data stays on your computer, in `%APPDATA%\DQuestReview`. Uninstalling does not delete it; delete that folder if you want it gone.
 
-**No Windows?** Ask for option B instead.
+**No Windows, or Windows blocks the installer?** Use option B: ask for an invite at **support@dquestreview.com**.
 
 ## B. Using the online version
 
 1. Open the **invite link** you received. The **Create an account** page opens with your invite code filled in.
 2. Choose a username, a display name and a password (at least 6 characters). Click **Create account**.
-3. Ask the person who invited you to add you to a review. After they do, it appears under **Your reviews** when you reload the page.
-4. Next time, open the web address and sign in with your username and password.
+3. **Recommended:** click your name → **Your account**, and add your email address. Confirm it from the email you receive. You can then reset your password yourself if you forget it.
+4. Create your own review on the home page, or, to screen with others, ask the person who invited you to add you to a shared review. It appears under **Your reviews** when you reload the page.
+5. Next time, go to **https://app.dquestreview.com** and sign in with your username and password.
 
 Notes:
-- The online test version runs on the organiser's computer, so it is available only while their computer is on. The address may change between test sessions; you will be sent the new one.
-- Each invite link works once and expires after 14 days.
-- Please use made-up or published records only, not confidential data.
+- The online version is available at any time, from any device.
+- Each invite link works once and expires after 14 days. If yours has expired, ask for a new one.
+- Your reviews are stored on our server in Germany, with encrypted nightly backups kept in the EU.
+- If you tested earlier through a temporary `….trycloudflare.com` link, that address no longer works. Create a new account with your new invite link.
+- Please use made-up or published records only, not confidential data, while DQuestReview is in beta.
 
 ---
 
@@ -74,25 +77,19 @@ General questions we would love answers to:
 3. How does it compare with the software you use now (Covidence, Rayyan, EPPI-Reviewer, Excel…)?
 4. Would you use it for a real review? What would make you pay for it?
 
-Send your feedback to the person who invited you. If you have a GitHub account, you can also open an issue at **https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues**. Issues there are public, so leave out any private information.
+Send your feedback to the person who invited you, or to **support@dquestreview.com**. If you have a GitHub account, you can also open an issue at **https://github.com/DQUEST-RESEARCH-ANALYTICS/DQuestReview/issues**. Issues there are public, so leave out any private information.
 
 ---
 
-## For the organiser: sharing the app online from your computer
+## For the organiser: inviting testers to app.dquestreview.com
 
-This is the free way to run option B without a server.
+1. Sign in at **https://app.dquestreview.com** with your admin account.
+2. On the home page, under **Invite people**, type the tester's name and click **Create invite**, then **Copy link** and send it. Create one link per tester: each works once, for 14 days.
+3. When a tester has created their account, open the shared test review → **Settings** → **Team**, type their username and click **Add**. Testers can also create reviews of their own.
+4. If a tester forgets their password and hasn't added an email address, reset it for them on the server with `sudo dquest-admin set-password USERNAME`, and send them the new password privately.
 
-1. Start DQuestReview on your computer as usual.
-2. On the home page, find **Share online for testing** and click **Start sharing online**. Confirm the message.
-   - The first time, it downloads Cloudflare's small tunnel program (about 55 MB). This happens once.
-   - After up to 30 seconds it shows **Online at: https://….trycloudflare.com**.
-3. **Invite people** now appears below it. For each tester, type their name and click **Create invite**, then **Copy link** and send it. The link already contains the online address.
-4. When a tester has created their account, open your test review → **Settings** → **Team**, type their username and click **Add**.
-5. Keep your computer on, and don't let it sleep, while people test. Click **Stop sharing** (or **Quit** DQuestReview) to go offline.
+Sign-up is invite-only, so visitors without an invite link can only sign in. Server setup, backups and email are described in [SERVER_SETUP.md](SERVER_SETUP.md) and [HOSTED_SERVICE.md](HOSTED_SERVICE.md).
 
-Good to know:
+### Alternative: sharing from your own computer
 
-- **The address changes** each time you start sharing. Send testers the new one; their accounts and work are kept.
-- **While sharing is on, sign-up is invite-only.** Visitors from the internet must sign in. They never get your account, and they only see the reviews you add them to.
-- Use a **test review** with made-up or published records.
-- Cloudflare's quick tunnels are meant for testing, with no uptime guarantee. For a permanent site, see [SERVER_SETUP.md](SERVER_SETUP.md).
+The Windows app can also share a review online for a short session, without a server: on the home page, click **Start sharing online**, then create invites the same way. It uses a free Cloudflare quick tunnel, so the address (`https://….trycloudflare.com`) changes every time you start sharing, and it works only while your computer is on and awake. Use app.dquestreview.com for testers instead, unless you need to share data that must stay on your computer.
